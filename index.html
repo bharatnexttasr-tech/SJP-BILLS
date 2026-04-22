@@ -2,8 +2,21 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
 <title>SJP Bill Generator</title>
+ 
+<!-- PWA -->
+<meta name="theme-color" content="#0f172a" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="SJP Bills" />
+<meta name="mobile-web-app-capable" content="yes" />
+<link rel="manifest" href="data:application/manifest+json;base64,ewogICJuYW1lIjogIlNKUCBCaWxsIEdlbmVyYXRvciIsCiAgInNob3J0X25hbWUiOiAiU0pQIEJpbGxzIiwKICAic3RhcnRfdXJsIjogIi4vIiwKICAiZGlzcGxheSI6ICJzdGFuZGFsb25lIiwKICAib3JpZW50YXRpb24iOiAicG9ydHJhaXQiLAogICJiYWNrZ3JvdW5kX2NvbG9yIjogIiMwZjE3MmEiLAogICJ0aGVtZV9jb2xvciI6ICIjMGYxNzJhIiwKICAiZGVzY3JpcHRpb24iOiAiU0pQIEVxdWlwbWVudCBNb25pdG9yaW5nIEJpbGwgR2VuZXJhdG9yIiwKICAiaWNvbnMiOiBbCiAgICB7CiAgICAgICJzcmMiOiAiZGF0YTppbWFnZS9zdmcreG1sLHslM0NzdmcgeG1sbnMlM0QlMjdodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyUyNyB2aWV3Qm94JTNEJTI3MCAwIDUxMiA1MTIlMjclM0UlM0NyZWN0IHdpZHRoJTNEJTI3NTEyJTI3IGhlaWdodCUzRCUyNzUxMiUyNyByeCUzRCUyNzk2JTI3IGZpbGwlM0QlMjclMjMwNmI2ZDQlMjclMkYlM0UlM0N0ZXh0IHglM0QlMjc1MCUyNSUyNyB5JTNEJTI3NjIlMjUlMjcgZm9udC1zaXplJTNEJTI3MjAwJTI3IGZvbnQtd2VpZ2h0JTNEJTI3OTAwJTI3IGZvbnQtZmFtaWx5JTNEJTI3c2VyaWYlMjcgdGV4dC1hbmNob3IlM0QlMjdtaWRkbGUlMjcgZmlsbCUzRCUyNyUyMzAwMTAxOSUyNyUzRVNKUCUzQyUyRnRleHQlM0UlM0MvJTJGc3ZnJTNFIiwKICAgICAgInNpemVzIjogIjUxMng1MTIiLAogICAgICAidHlwZSI6ICJpbWFnZS9zdmcreG1sIgogICAgfQogIF0KfQo=" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%2306b6d4'/%3E%3Ctext x='50%25' y='62%25' font-size='200' font-weight='900' font-family='serif' text-anchor='middle' fill='%23001019'%3ESJP%3C/text%3E%3C/svg%3E" />
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%2306b6d4'/%3E%3Ctext x='50%25' y='62%25' font-size='200' font-weight='900' font-family='serif' text-anchor='middle' fill='%23001019'%3ESJP%3C/text%3E%3C/svg%3E" />
+ 
+<!-- Supabase SDK -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -20,18 +33,18 @@
     --danger: #ef4444;
     --ok: #10b981;
   }
-
+ 
   * { box-sizing: border-box; margin: 0; padding: 0; }
-
+ 
   html, body { height: 100%; }
-
+ 
   body {
     font-family: 'Inter', -apple-system, sans-serif;
     background: var(--bg);
     color: var(--text);
     overflow-x: hidden;
   }
-
+ 
   /* ============= TOP BAR ============= */
   .topbar {
     background: linear-gradient(180deg, #0b1220, #0f172a);
@@ -73,9 +86,9 @@
     letter-spacing: 1.5px;
     text-transform: uppercase;
   }
-
+ 
   .top-actions { display: flex; gap: 10px; align-items: center; }
-
+ 
   /* ============= TABS ============= */
   .tabs {
     display: flex;
@@ -118,11 +131,42 @@
     background: var(--bg);
     color: var(--muted);
   }
-
+ 
+  /* Sync indicator */
+  .sync-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    background: var(--panel-2);
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+  .sync-pill .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #64748b;
+  }
+  .sync-pill.online { color: #6ee7b7; border-color: #0e3d28; background: #0d2618; }
+  .sync-pill.online .dot { background: #10b981; box-shadow: 0 0 6px #10b981; }
+  .sync-pill.syncing { color: #fde68a; border-color: #4a3a0e; background: #2a2208; }
+  .sync-pill.syncing .dot { background: #f59e0b; animation: pulse 1s infinite; }
+  .sync-pill.offline { color: #fca5a5; border-color: #4b1f24; background: #2a1216; }
+  .sync-pill.offline .dot { background: #ef4444; }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+ 
   /* ============= PAGES ============= */
   .page { display: none; }
   .page.active { display: block; }
-
+ 
   .btn {
     border: none;
     padding: 10px 16px;
@@ -154,7 +198,7 @@
     color: #fca5a5;
   }
   .btn-danger:hover { background: #2a1216; }
-
+ 
   /* ============= LAYOUT ============= */
   .layout {
     display: grid;
@@ -162,7 +206,7 @@
     gap: 0;
     height: calc(100vh - 67px);
   }
-
+ 
   /* ============= EDITOR PANEL ============= */
   .editor {
     background: var(--panel);
@@ -172,7 +216,7 @@
   }
   .editor::-webkit-scrollbar { width: 8px; }
   .editor::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
-
+ 
   .section {
     margin-bottom: 26px;
   }
@@ -196,7 +240,7 @@
     background: var(--accent);
     border-radius: 2px;
   }
-
+ 
   .field {
     margin-bottom: 12px;
   }
@@ -226,10 +270,10 @@
     box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.1);
   }
   .field textarea { resize: vertical; min-height: 60px; font-family: 'Inter', sans-serif; }
-
+ 
   .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .row-3 { display: grid; grid-template-columns: 60px 1fr 70px 110px 36px; gap: 6px; align-items: end; }
-
+ 
   .item-row {
     background: var(--panel-2);
     padding: 10px;
@@ -253,7 +297,7 @@
     transition: all 0.15s;
   }
   .icon-btn:hover { background: #2a1216; color: #fca5a5; border-color: #4b1f24; }
-
+ 
   .add-row-btn {
     width: 100%;
     padding: 10px;
@@ -269,7 +313,7 @@
     transition: all 0.15s;
   }
   .add-row-btn:hover { border-color: var(--accent); color: var(--accent); background: rgba(6,182,212,0.05); }
-
+ 
   .total-display {
     background: linear-gradient(135deg, #0e1a2e, #142544);
     border: 1px solid var(--accent);
@@ -292,7 +336,7 @@
     font-weight: 700;
     color: var(--accent);
   }
-
+ 
   /* ============= PREVIEW PANEL ============= */
   .preview-wrap {
     background: #1a2436;
@@ -304,7 +348,7 @@
   }
   .preview-wrap::-webkit-scrollbar { width: 8px; }
   .preview-wrap::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
-
+ 
   /* ============= INVOICE (PRINTABLE) ============= */
   .invoice {
     width: 794px;       /* A4 width @ 96dpi */
@@ -319,7 +363,7 @@
     display: flex;
     flex-direction: column;
   }
-
+ 
   .inv-header {
     display: flex;
     justify-content: space-between;
@@ -379,7 +423,7 @@
     font-family: 'JetBrains Mono', monospace;
     font-size: 11.5px;
   }
-
+ 
   .inv-to {
     margin-bottom: 12px;
   }
@@ -402,7 +446,7 @@
     margin-top: 2px;
     white-space: pre-line;
   }
-
+ 
   .inv-table {
     width: 100%;
     border-collapse: collapse;
@@ -447,7 +491,7 @@
     font-size: 14px;
     text-align: right;
   }
-
+ 
   .inv-words {
     background: #f1f5f9;
     border-left: 3px solid var(--accent);
@@ -466,7 +510,7 @@
     text-transform: uppercase;
     letter-spacing: 0.5px;
   }
-
+ 
   .inv-mid {
     display: grid;
     grid-template-columns: 1.4fr 1fr;
@@ -492,7 +536,7 @@
     line-height: 1.45;
   }
   .inv-terms ol li { margin-bottom: 1px; }
-
+ 
   .inv-summary {
     background: #f8fafc;
     border: 1px solid #e5e7eb;
@@ -516,7 +560,7 @@
     font-size: 13px;
   }
   .inv-summary .row.grand .v { color: var(--accent-2); font-size: 14px; }
-
+ 
   .inv-foot {
     display: grid;
     grid-template-columns: 1.3fr 1fr;
@@ -549,7 +593,7 @@
   }
   .inv-bank .row .k { width: 110px; color: #666; }
   .inv-bank .row .v { color: #111; font-weight: 600; font-family: 'JetBrains Mono', monospace; font-size: 11px; }
-
+ 
   .inv-sign {
     text-align: right;
     font-size: 12px;
@@ -567,7 +611,7 @@
     color: #555;
     font-size: 11px;
   }
-
+ 
   .inv-eo {
     position: absolute;
     right: 44px;
@@ -576,7 +620,7 @@
     color: #888;
     letter-spacing: 1px;
   }
-
+ 
   /* ============= RESPONSIVE ============= */
   @media (max-width: 1024px) {
     .layout { grid-template-columns: 1fr; height: auto; }
@@ -584,12 +628,12 @@
     .preview-wrap { padding: 16px 8px; }
     .invoice { width: 100%; padding: 22px; }
   }
-
+ 
   /* ============= PRINT ============= */
   @media print {
     @page { size: A4; margin: 0; }
     body { background: #fff; }
-    .topbar, .editor, .tabs, #page-customers, #page-history, .modal-backdrop { display: none !important; }
+    .topbar, .editor, .tabs, #page-customers, #page-history, .modal-backdrop, .bill-modal-backdrop { display: none !important; }
     #page-bill { display: block !important; }
     .layout { display: block; height: auto; }
     .preview-wrap { padding: 0; background: #fff; overflow: visible; }
@@ -604,7 +648,7 @@
       page-break-after: avoid;
     }
   }
-
+ 
   .toast {
     position: fixed;
     bottom: 22px;
@@ -622,7 +666,7 @@
     z-index: 100;
   }
   .toast.show { transform: translateY(0); opacity: 1; }
-
+ 
   /* ============= CUSTOMERS PAGE ============= */
   .mgmt-page {
     padding: 28px 32px;
@@ -646,13 +690,13 @@
     font-size: 13px;
     margin-top: 3px;
   }
-
+ 
   .cust-grid {
     display: grid;
     grid-template-columns: 380px 1fr;
     gap: 22px;
   }
-
+ 
   .cust-form {
     background: var(--panel);
     border: 1px solid var(--border);
@@ -669,7 +713,7 @@
     color: var(--accent);
     letter-spacing: 0.5px;
   }
-
+ 
   .cust-list {
     display: grid;
     gap: 10px;
@@ -716,7 +760,7 @@
     transition: opacity 0.15s;
   }
   .cust-card:hover .actions { opacity: 1; }
-
+ 
   .empty-state {
     grid-column: 1 / -1;
     text-align: center;
@@ -729,7 +773,7 @@
   .empty-state .ico { font-size: 36px; margin-bottom: 10px; opacity: 0.4; }
   .empty-state h4 { font-size: 16px; color: var(--text); margin-bottom: 6px; font-weight: 600; }
   .empty-state p { font-size: 13px; }
-
+ 
   /* ============= HISTORY PAGE ============= */
   .hist-table {
     width: 100%;
@@ -761,9 +805,53 @@
   .hist-table .amt { font-family: 'JetBrains Mono', monospace; font-weight: 700; color: var(--text); text-align: right; }
   .hist-table .actions { text-align: right; white-space: nowrap; }
   .hist-table .actions .icon-btn { display: inline-grid; margin-left: 4px; }
+  .hist-table .actions .icon-btn.view { color: #a78bfa; border-color: #4c1d95; }
+  .hist-table .actions .icon-btn.view:hover { background: rgba(167,139,250,0.1); color: #c4b5fd; }
+  .hist-table .actions .icon-btn.print { color: #fbbf24; border-color: #78350f; }
+  .hist-table .actions .icon-btn.print:hover { background: rgba(251,191,36,0.1); color: #fcd34d; }
   .hist-table .actions .icon-btn.load { color: var(--accent); border-color: var(--accent); }
   .hist-table .actions .icon-btn.load:hover { background: rgba(6,182,212,0.1); color: var(--accent); }
-
+ 
+  /* ============= BILL PREVIEW MODAL ============= */
+  .bill-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    display: none;
+    z-index: 150;
+    overflow-y: auto;
+    backdrop-filter: blur(4px);
+  }
+  .bill-modal-backdrop.show { display: block; }
+  .bill-modal-header {
+    position: sticky;
+    top: 0;
+    background: rgba(15, 23, 42, 0.95);
+    backdrop-filter: blur(8px);
+    padding: 14px 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+    z-index: 10;
+  }
+  .bill-modal-header h3 {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .bill-modal-header h3 span {
+    color: var(--accent);
+    font-family: 'JetBrains Mono', monospace;
+    margin-left: 8px;
+  }
+  .bill-modal-actions { display: flex; gap: 8px; }
+  .bill-modal-body {
+    padding: 30px 20px;
+    display: flex;
+    justify-content: center;
+  }
+ 
   /* ============= CUSTOMER DROPDOWN ============= */
   .cust-picker {
     display: flex;
@@ -794,7 +882,7 @@
     white-space: nowrap;
   }
   .cust-picker button:hover { background: #22d3ee; }
-
+ 
   /* ============= MODAL ============= */
   .modal-backdrop {
     position: fixed;
@@ -830,7 +918,7 @@
 </style>
 </head>
 <body>
-
+ 
 <!-- TOP BAR -->
 <div class="topbar">
   <div class="brand">
@@ -840,27 +928,28 @@
       <p>SJP Equipment Monitoring</p>
     </div>
   </div>
-
+ 
   <div class="tabs">
     <button class="tab-btn active" data-tab="bill" onclick="switchTab('bill')">📄 Bill</button>
     <button class="tab-btn" data-tab="customers" onclick="switchTab('customers')">👥 Customers <span class="badge" id="custBadge">0</span></button>
     <button class="tab-btn" data-tab="history" onclick="switchTab('history')">🗂 History <span class="badge" id="histBadge">0</span></button>
   </div>
-
+ 
   <div class="top-actions" id="billActions">
+    <span class="sync-pill" id="syncPill"><span class="dot"></span><span id="syncText">Connecting…</span></span>
     <button class="btn btn-ghost" onclick="resetForm()">↺ Reset</button>
     <button class="btn btn-ghost" onclick="saveDefaults()">💾 Defaults</button>
     <button class="btn btn-ghost" onclick="saveBillToHistory()">📥 Save Bill</button>
     <button class="btn btn-primary" onclick="window.print()">🖨 Print / PDF</button>
   </div>
 </div>
-
+ 
 <div class="page active" id="page-bill">
 <div class="layout">
-
+ 
   <!-- ============= EDITOR ============= -->
   <div class="editor">
-
+ 
     <div class="section">
       <div class="section-head">Invoice Details</div>
       <div class="row-2">
@@ -878,7 +967,7 @@
         <input id="invDate" type="date" oninput="render()" />
       </div>
     </div>
-
+ 
     <div class="section">
       <div class="section-head">From (Your Company)</div>
       <div class="field">
@@ -894,7 +983,7 @@
         <input id="coPan" type="text" value="FXBPM9055A" oninput="render()" />
       </div>
     </div>
-
+ 
     <div class="section">
       <div class="section-head">Bill To (Customer)</div>
       <div class="cust-picker">
@@ -912,18 +1001,18 @@
         <textarea id="custAddr" oninput="render()">ARJUN NAGAR, REWA</textarea>
       </div>
     </div>
-
+ 
     <div class="section">
       <div class="section-head">Line Items</div>
       <div id="itemsList"></div>
       <button class="add-row-btn" onclick="addItem()">+ Add Row</button>
-
+ 
       <div class="total-display">
         <div class="label">Grand Total</div>
         <div class="value" id="totalDisplay">₹ 0.00</div>
       </div>
     </div>
-
+ 
     <div class="section">
       <div class="section-head">Bank Details</div>
       <div class="field">
@@ -945,7 +1034,7 @@
         <input id="bankIfsc" type="text" value="BDBL0002073" oninput="render()" />
       </div>
     </div>
-
+ 
     <div class="section">
       <div class="section-head">Terms & Conditions</div>
       <div class="field">
@@ -956,13 +1045,13 @@ Interest @ 18% p.a. will be charged on overdue payments.
 Goods/services once provided will not be taken back.</textarea>
       </div>
     </div>
-
+ 
   </div>
-
+ 
   <!-- ============= PREVIEW ============= -->
   <div class="preview-wrap">
     <div class="invoice" id="invoice">
-
+ 
       <div class="inv-header">
         <div class="inv-company-block">
           <div class="inv-co-name" id="pCoName">SJP EQUIPMENT MONITORING SERVICES</div>
@@ -977,13 +1066,13 @@ Goods/services once provided will not be taken back.</textarea>
           </div>
         </div>
       </div>
-
+ 
       <div class="inv-to">
         <div class="inv-to-label">Bill To</div>
         <div class="inv-to-name" id="pCustName">UDIT INFRA WORLD PVT LTD</div>
         <div class="inv-to-addr" id="pCustAddr">ARJUN NAGAR, REWA</div>
       </div>
-
+ 
       <table class="inv-table">
         <thead>
           <tr>
@@ -1002,12 +1091,12 @@ Goods/services once provided will not be taken back.</textarea>
           </tr>
         </tfoot>
       </table>
-
+ 
       <div class="inv-words">
         <span class="label">Amount in Words:</span>
         <span class="value" id="pWords">Zero Only</span>
       </div>
-
+ 
       <div class="inv-mid">
         <div></div>
         <div class="inv-summary">
@@ -1016,7 +1105,7 @@ Goods/services once provided will not be taken back.</textarea>
           <div class="row grand"><span>GRAND TOTAL</span><span class="v" id="pGrandTotal">₹ 0.00</span></div>
         </div>
       </div>
-
+ 
       <div class="inv-foot">
         <div class="inv-foot-left">
           <div class="inv-bank">
@@ -1036,15 +1125,15 @@ Goods/services once provided will not be taken back.</textarea>
           <div class="sig-line">Authorised Signatory / Proprietor</div>
         </div>
       </div>
-
+ 
       <div class="inv-eo">E. & O.E</div>
     </div>
   </div>
-
+ 
 </div>
 </div>
 <!-- /page-bill -->
-
+ 
 <!-- ============= CUSTOMERS PAGE ============= -->
 <div class="page" id="page-customers">
   <div class="mgmt-page">
@@ -1055,7 +1144,7 @@ Goods/services once provided will not be taken back.</textarea>
       </div>
       <button class="btn btn-primary" onclick="newCustomer()">+ New Customer</button>
     </div>
-
+ 
     <div class="cust-grid">
       <div class="cust-form">
         <h3 id="custFormTitle">Add New Customer</h3>
@@ -1087,14 +1176,14 @@ Goods/services once provided will not be taken back.</textarea>
           <button class="btn btn-ghost" onclick="resetCustForm()">Clear</button>
         </div>
       </div>
-
+ 
       <div>
         <div class="cust-list" id="custList"></div>
       </div>
     </div>
   </div>
 </div>
-
+ 
 <!-- ============= HISTORY PAGE ============= -->
 <div class="page" id="page-history">
   <div class="mgmt-page">
@@ -1104,15 +1193,16 @@ Goods/services once provided will not be taken back.</textarea>
         <div class="sub">All saved bills. Load any bill back to edit or reprint.</div>
       </div>
       <div style="display:flex; gap:8px;">
+        <button class="btn btn-ghost" onclick="migrateLocalToCloud()" title="Import old bills from localStorage to cloud">☁ Migrate Local → Cloud</button>
         <button class="btn btn-ghost" onclick="exportHistory()">⬇ Export JSON</button>
         <button class="btn btn-danger" onclick="clearAllHistory()">🗑 Clear All</button>
       </div>
     </div>
-
+ 
     <div id="histWrap"></div>
   </div>
 </div>
-
+ 
 <!-- ============= CONFIRM MODAL ============= -->
 <div class="modal-backdrop" id="confirmModal">
   <div class="modal">
@@ -1124,34 +1214,89 @@ Goods/services once provided will not be taken back.</textarea>
     </div>
   </div>
 </div>
-
+ 
+<!-- ============= BILL VIEW MODAL ============= -->
+<div class="bill-modal-backdrop" id="billViewModal">
+  <div class="bill-modal-header">
+    <h3>Bill Preview <span id="bvmInvNo"></span></h3>
+    <div class="bill-modal-actions">
+      <button class="btn btn-ghost" onclick="printCurrentViewedBill()">⬇ Print / PDF</button>
+      <button class="btn btn-primary" onclick="loadBillFromHistory(currentViewedBillId); closeBillView();">✎ Edit this bill</button>
+      <button class="btn btn-ghost" onclick="closeBillView()">✕ Close</button>
+    </div>
+  </div>
+  <div class="bill-modal-body">
+    <div class="invoice" id="bvmInvoice">
+      <!-- injected dynamically -->
+    </div>
+  </div>
+</div>
+ 
 <div class="toast" id="toast">Saved!</div>
-
+ 
 <script>
+  /* ============= SUPABASE CONFIG ============= */
+  const SUPABASE_URL = 'https://kwzxxqjtsqfnugpmslru.supabase.co';
+  const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt3enh4cWp0c3FmbnVncG1zbHJ1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY4NDk3MDgsImV4cCI6MjA5MjQyNTcwOH0.xxUjE7Y_M8BePMnwMsno78X_4iQwTqqSmx3erbLvnGc';
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+ 
+  // sync state tracking
+  let _syncState = 'connecting'; // connecting | online | syncing | offline
+  function setSync(state, text) {
+    _syncState = state;
+    const pill = document.getElementById('syncPill');
+    const txt = document.getElementById('syncText');
+    if (!pill || !txt) return;
+    pill.classList.remove('online','syncing','offline');
+    if (state !== 'connecting') pill.classList.add(state);
+    const labels = { connecting:'Connecting…', online:'☁ Synced', syncing:'Syncing…', offline:'Offline' };
+    txt.textContent = text || labels[state] || state;
+  }
+ 
+  // cache for current session (reduces API calls)
+  let _customersCache = [];
+  let _historyCache = [];
+ 
   /* ============= STATE ============= */
   let items = [
     { particulars: 'VEHICLE AMC CHARGE-II', month: '1', qty: 1, amount: 6000 }
   ];
-
+ 
   /* ============= INIT ============= */
-  function init() {
-    // load saved defaults
-    const saved = localStorage.getItem('sjp-bill-defaults');
-    if (saved) {
-      try {
-        const d = JSON.parse(saved);
-        if (d.coName) document.getElementById('coName').value = d.coName;
-        if (d.coAddr) document.getElementById('coAddr').value = d.coAddr;
-        if (d.coPan) document.getElementById('coPan').value = d.coPan;
-        if (d.bankAcName) document.getElementById('bankAcName').value = d.bankAcName;
-        if (d.bankName) document.getElementById('bankName').value = d.bankName;
-        if (d.bankAcNo) document.getElementById('bankAcNo').value = d.bankAcNo;
-        if (d.bankIfsc) document.getElementById('bankIfsc').value = d.bankIfsc;
-        if (d.invPrefix) document.getElementById('invPrefix').value = d.invPrefix;
-        if (d.terms) document.getElementById('terms').value = d.terms;
-      } catch(e){}
+  async function init() {
+    // Try to load defaults from cloud first, fall back to localStorage
+    let defaults = null;
+    try {
+      const { data, error } = await sb.from('company_defaults').select('*').eq('id', 1).maybeSingle();
+      if (!error && data) defaults = data;
+    } catch(e) { console.warn('Could not load cloud defaults:', e); }
+ 
+    if (!defaults) {
+      try { defaults = JSON.parse(localStorage.getItem('sjp-bill-defaults') || 'null'); } catch(_) {}
+      if (defaults) {
+        // convert local keys to match cloud schema shape
+        defaults = {
+          co_name: defaults.coName, co_addr: defaults.coAddr, co_pan: defaults.coPan,
+          bank_ac_name: defaults.bankAcName, bank_name: defaults.bankName,
+          bank_ac_no: defaults.bankAcNo, bank_ifsc: defaults.bankIfsc,
+          inv_prefix: defaults.invPrefix, terms: defaults.terms,
+        };
+      }
     }
-    // load last invoice no & auto-increment
+ 
+    if (defaults) {
+      if (defaults.co_name) document.getElementById('coName').value = defaults.co_name;
+      if (defaults.co_addr) document.getElementById('coAddr').value = defaults.co_addr;
+      if (defaults.co_pan) document.getElementById('coPan').value = defaults.co_pan;
+      if (defaults.bank_ac_name) document.getElementById('bankAcName').value = defaults.bank_ac_name;
+      if (defaults.bank_name) document.getElementById('bankName').value = defaults.bank_name;
+      if (defaults.bank_ac_no) document.getElementById('bankAcNo').value = defaults.bank_ac_no;
+      if (defaults.bank_ifsc) document.getElementById('bankIfsc').value = defaults.bank_ifsc;
+      if (defaults.inv_prefix) document.getElementById('invPrefix').value = defaults.inv_prefix;
+      if (defaults.terms) document.getElementById('terms').value = defaults.terms;
+    }
+ 
+    // last invoice no (stored locally for auto-increment convenience)
     const lastNo = localStorage.getItem('sjp-last-inv-no');
     if (lastNo) {
       document.getElementById('invNumber').value = String(parseInt(lastNo, 10) + 1);
@@ -1159,14 +1304,19 @@ Goods/services once provided will not be taken back.</textarea>
     // default date = today
     const t = new Date();
     document.getElementById('invDate').value = t.toISOString().slice(0,10);
-
+ 
     renderItems();
-    renderCustomers();
-    renderHistory();
-    refreshCustomerPicker();
     render();
+ 
+    // Load cloud data
+    await loadCustomersFromCloud();
+    await loadHistoryFromCloud();
+ 
+    // Online/offline listeners
+    window.addEventListener('online', () => { loadCustomersFromCloud(); loadHistoryFromCloud(); });
+    window.addEventListener('offline', () => setSync('offline', 'Offline'));
   }
-
+ 
   /* ============= TAB SWITCHING ============= */
   function switchTab(name) {
     document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
@@ -1176,24 +1326,40 @@ Goods/services once provided will not be taken back.</textarea>
     // hide bill action buttons on other tabs
     document.getElementById('billActions').style.display = (name === 'bill') ? 'flex' : 'none';
   }
-
-  /* ============= CUSTOMERS ============= */
+ 
+  /* ============= CUSTOMERS (cloud-backed) ============= */
   function getCustomers() {
-    try { return JSON.parse(localStorage.getItem('sjp-customers') || '[]'); }
-    catch(e) { return []; }
+    return _customersCache;
   }
-  function setCustomers(list) {
-    localStorage.setItem('sjp-customers', JSON.stringify(list));
+ 
+  async function loadCustomersFromCloud() {
+    try {
+      setSync('syncing');
+      const { data, error } = await sb.from('customers').select('*').order('created_at', { ascending: false });
+      if (error) throw error;
+      _customersCache = (data || []).map(c => ({
+        id: c.id, name: c.name, address: c.address || '', phone: c.phone || '',
+        gstin: c.gstin || '', notes: c.notes || ''
+      }));
+      // cache to localStorage for offline
+      localStorage.setItem('sjp-customers-cache', JSON.stringify(_customersCache));
+      setSync('online');
+    } catch (e) {
+      console.warn('Load customers failed, using local cache:', e);
+      try { _customersCache = JSON.parse(localStorage.getItem('sjp-customers-cache') || '[]'); }
+      catch(_) { _customersCache = []; }
+      setSync('offline');
+    }
     renderCustomers();
     refreshCustomerPicker();
   }
-
+ 
   function newCustomer() {
     switchTab('customers');
     resetCustForm();
     document.getElementById('cfName').focus();
   }
-
+ 
   function resetCustForm() {
     document.getElementById('custEditId').value = '';
     document.getElementById('cfName').value = '';
@@ -1203,33 +1369,40 @@ Goods/services once provided will not be taken back.</textarea>
     document.getElementById('cfNotes').value = '';
     document.getElementById('custFormTitle').textContent = 'Add New Customer';
   }
-
-  function saveCustomer() {
+ 
+  async function saveCustomer() {
     const name = document.getElementById('cfName').value.trim();
     if (!name) { showToast('Name is required', true); return; }
     const editId = document.getElementById('custEditId').value;
-    const list = getCustomers();
     const data = {
-      id: editId || ('c_' + Date.now()),
       name,
       address: document.getElementById('cfAddr').value.trim(),
       phone: document.getElementById('cfPhone').value.trim(),
       gstin: document.getElementById('cfGstin').value.trim(),
       notes: document.getElementById('cfNotes').value.trim(),
+      updated_at: new Date().toISOString(),
     };
-    if (editId) {
-      const idx = list.findIndex(c => c.id === editId);
-      if (idx >= 0) list[idx] = data;
-    } else {
-      list.unshift(data);
+    setSync('syncing');
+    try {
+      if (editId) {
+        const { error } = await sb.from('customers').update(data).eq('id', editId);
+        if (error) throw error;
+      } else {
+        const { error } = await sb.from('customers').insert(data);
+        if (error) throw error;
+      }
+      await loadCustomersFromCloud();
+      resetCustForm();
+      showToast(editId ? 'Customer updated' : 'Customer saved');
+    } catch (e) {
+      console.error(e);
+      showToast('Save failed: ' + (e.message || 'network error'), true);
+      setSync('offline');
     }
-    setCustomers(list);
-    resetCustForm();
-    showToast(editId ? 'Customer updated' : 'Customer saved');
   }
-
+ 
   function editCustomer(id) {
-    const c = getCustomers().find(x => x.id === id);
+    const c = _customersCache.find(x => x.id === id);
     if (!c) return;
     document.getElementById('custEditId').value = c.id;
     document.getElementById('cfName').value = c.name || '';
@@ -1240,18 +1413,26 @@ Goods/services once provided will not be taken back.</textarea>
     document.getElementById('custFormTitle').textContent = 'Edit Customer';
     document.getElementById('cfName').scrollIntoView({behavior:'smooth', block:'center'});
   }
-
+ 
   async function deleteCustomer(id) {
-    const c = getCustomers().find(x => x.id === id);
+    const c = _customersCache.find(x => x.id === id);
     if (!c) return;
     const ok = await confirmDialog('Delete Customer', `Remove "${c.name}" from saved customers? This won't affect existing bills.`);
     if (!ok) return;
-    setCustomers(getCustomers().filter(x => x.id !== id));
-    showToast('Customer deleted');
+    setSync('syncing');
+    try {
+      const { error } = await sb.from('customers').delete().eq('id', id);
+      if (error) throw error;
+      await loadCustomersFromCloud();
+      showToast('Customer deleted');
+    } catch (e) {
+      showToast('Delete failed: ' + (e.message || 'network error'), true);
+      setSync('offline');
+    }
   }
-
+ 
   function renderCustomers() {
-    const list = getCustomers();
+    const list = _customersCache;
     const wrap = document.getElementById('custList');
     document.getElementById('custBadge').textContent = list.length;
     if (list.length === 0) {
@@ -1279,99 +1460,174 @@ Goods/services once provided will not be taken back.</textarea>
       </div>
     `).join('');
   }
-
+ 
   function refreshCustomerPicker() {
     const sel = document.getElementById('custPicker');
     if (!sel) return;
     const current = sel.value;
-    const list = getCustomers();
+    const list = _customersCache;
     sel.innerHTML = '<option value="">— Select saved customer —</option>' +
       list.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
     sel.value = current;
   }
-
+ 
   function loadCustomerFromPicker() {
     const id = document.getElementById('custPicker').value;
     if (!id) return;
-    const c = getCustomers().find(x => x.id === id);
+    const c = _customersCache.find(x => x.id === id);
     if (!c) return;
     document.getElementById('custName').value = c.name || '';
     document.getElementById('custAddr').value = c.address || '';
     render();
   }
-
-  function quickSaveCustomer() {
+ 
+  async function quickSaveCustomer() {
     const name = document.getElementById('custName').value.trim();
     const addr = document.getElementById('custAddr').value.trim();
     if (!name) { showToast('Customer name is empty', true); return; }
-    const list = getCustomers();
-    // if same name exists, update its address
-    const existing = list.find(c => c.name.toLowerCase() === name.toLowerCase());
-    if (existing) {
-      existing.address = addr;
-      setCustomers(list);
-      document.getElementById('custPicker').value = existing.id;
-      showToast('Customer updated');
-    } else {
-      const data = { id: 'c_' + Date.now(), name, address: addr, phone:'', gstin:'', notes:'' };
-      list.unshift(data);
-      setCustomers(list);
-      document.getElementById('custPicker').value = data.id;
-      showToast('Customer saved');
+    const existing = _customersCache.find(c => c.name.toLowerCase() === name.toLowerCase());
+    setSync('syncing');
+    try {
+      if (existing) {
+        const { error } = await sb.from('customers').update({ address: addr, updated_at: new Date().toISOString() }).eq('id', existing.id);
+        if (error) throw error;
+        await loadCustomersFromCloud();
+        document.getElementById('custPicker').value = existing.id;
+        showToast('Customer updated');
+      } else {
+        const { data, error } = await sb.from('customers').insert({ name, address: addr }).select().single();
+        if (error) throw error;
+        await loadCustomersFromCloud();
+        if (data) document.getElementById('custPicker').value = data.id;
+        showToast('Customer saved');
+      }
+    } catch (e) {
+      showToast('Save failed: ' + (e.message || 'network error'), true);
+      setSync('offline');
     }
   }
-
-  /* ============= HISTORY ============= */
-  function getHistory() {
-    try { return JSON.parse(localStorage.getItem('sjp-bills') || '[]'); }
-    catch(e) { return []; }
-  }
-  function setHistory(list) {
-    localStorage.setItem('sjp-bills', JSON.stringify(list));
+ 
+  /* ============= HISTORY (cloud-backed) ============= */
+  function getHistory() { return _historyCache; }
+ 
+  async function loadHistoryFromCloud() {
+    try {
+      setSync('syncing');
+      const { data: bills, error } = await sb.from('bills')
+        .select('*, bill_items(*)')
+        .order('inv_date', { ascending: false })
+        .order('created_at', { ascending: false });
+      if (error) throw error;
+      _historyCache = (bills || []).map(b => ({
+        id: b.id,
+        invFull: b.inv_full,
+        invPrefix: b.inv_prefix || '',
+        invNumber: b.inv_number || '',
+        invDate: b.inv_date || '',
+        custName: b.cust_name || '',
+        custAddr: b.cust_addr || '',
+        coName: b.co_name || '',
+        coAddr: b.co_addr || '',
+        coPan: b.co_pan || '',
+        bankAcName: b.bank_ac_name || '',
+        bankName: b.bank_name || '',
+        bankAcNo: b.bank_ac_no || '',
+        bankIfsc: b.bank_ifsc || '',
+        terms: b.terms || '',
+        total: parseFloat(b.total) || 0,
+        savedAt: b.updated_at || b.created_at,
+        items: (b.bill_items || [])
+          .sort((a,b) => (a.sort_order||0) - (b.sort_order||0))
+          .map(it => ({
+            particulars: it.particulars || '',
+            month: it.month || '',
+            qty: parseFloat(it.qty) || 0,
+            amount: parseFloat(it.amount) || 0,
+          })),
+      }));
+      localStorage.setItem('sjp-bills-cache', JSON.stringify(_historyCache));
+      setSync('online');
+    } catch (e) {
+      console.warn('Load history failed:', e);
+      try { _historyCache = JSON.parse(localStorage.getItem('sjp-bills-cache') || '[]'); }
+      catch(_) { _historyCache = []; }
+      setSync('offline');
+    }
     renderHistory();
   }
-
-  function saveBillToHistory() {
+ 
+  async function saveBillToHistory() {
     const v = id => document.getElementById(id).value;
     const total = items.reduce((s, it) => s + (parseFloat(it.qty)||0)*(parseFloat(it.amount)||0), 0);
     const invFull = v('invPrefix') + v('invNumber');
-
-    const list = getHistory();
-    // if same invoice number exists, update; else add new
-    const existingIdx = list.findIndex(b => b.invFull === invFull);
-    const data = {
-      id: (existingIdx >= 0 ? list[existingIdx].id : 'b_' + Date.now()),
-      invFull,
-      invPrefix: v('invPrefix'),
-      invNumber: v('invNumber'),
-      invDate: v('invDate'),
-      custName: v('custName'),
-      custAddr: v('custAddr'),
-      coName: v('coName'),
-      coAddr: v('coAddr'),
-      coPan: v('coPan'),
-      bankAcName: v('bankAcName'),
-      bankName: v('bankName'),
-      bankAcNo: v('bankAcNo'),
-      bankIfsc: v('bankIfsc'),
-      terms: v('terms'),
-      items: JSON.parse(JSON.stringify(items)),
-      total,
-      savedAt: new Date().toISOString(),
-    };
-    if (existingIdx >= 0) {
-      list[existingIdx] = data;
-      setHistory(list);
-      showToast('Bill updated in history');
-    } else {
-      list.unshift(data);
-      setHistory(list);
-      showToast('Bill saved to history');
+    if (!v('invNumber')) { showToast('Invoice number is empty', true); return; }
+ 
+    setSync('syncing');
+    try {
+      const billData = {
+        inv_prefix: v('invPrefix'),
+        inv_number: v('invNumber'),
+        inv_full: invFull,
+        inv_date: v('invDate') || null,
+        cust_name: v('custName'),
+        cust_addr: v('custAddr'),
+        co_name: v('coName'),
+        co_addr: v('coAddr'),
+        co_pan: v('coPan'),
+        bank_ac_name: v('bankAcName'),
+        bank_name: v('bankName'),
+        bank_ac_no: v('bankAcNo'),
+        bank_ifsc: v('bankIfsc'),
+        terms: v('terms'),
+        total,
+        updated_at: new Date().toISOString(),
+      };
+ 
+      // link to customer if matches
+      const custName = v('custName').trim().toLowerCase();
+      const matchedCust = _customersCache.find(c => c.name.toLowerCase() === custName);
+      if (matchedCust) billData.customer_id = matchedCust.id;
+ 
+      // upsert by inv_full (unique)
+      const { data: existing } = await sb.from('bills').select('id').eq('inv_full', invFull).maybeSingle();
+      let billId;
+      if (existing) {
+        const { error } = await sb.from('bills').update(billData).eq('id', existing.id);
+        if (error) throw error;
+        billId = existing.id;
+        // delete old items
+        await sb.from('bill_items').delete().eq('bill_id', billId);
+      } else {
+        const { data, error } = await sb.from('bills').insert(billData).select().single();
+        if (error) throw error;
+        billId = data.id;
+      }
+ 
+      // insert items
+      if (items.length > 0 && billId) {
+        const itemRows = items.map((it, idx) => ({
+          bill_id: billId,
+          sort_order: idx,
+          particulars: it.particulars || '',
+          month: it.month || '',
+          qty: parseFloat(it.qty) || 0,
+          amount: parseFloat(it.amount) || 0,
+        }));
+        const { error: itemErr } = await sb.from('bill_items').insert(itemRows);
+        if (itemErr) throw itemErr;
+      }
+ 
+      await loadHistoryFromCloud();
+      showToast(existing ? 'Bill updated in cloud' : 'Bill saved to cloud');
+    } catch (e) {
+      console.error(e);
+      showToast('Save failed: ' + (e.message || 'network error'), true);
+      setSync('offline');
     }
   }
-
+ 
   function loadBillFromHistory(id) {
-    const b = getHistory().find(x => x.id === id);
+    const b = _historyCache.find(x => x.id === id);
     if (!b) return;
     document.getElementById('invPrefix').value = b.invPrefix || '';
     document.getElementById('invNumber').value = b.invNumber || '';
@@ -1393,28 +1649,204 @@ Goods/services once provided will not be taken back.</textarea>
     switchTab('bill');
     showToast('Bill loaded — edit or reprint');
   }
-
-  async function deleteHistory(id) {
-    const b = getHistory().find(x => x.id === id);
+ 
+  /* ---- VIEW & PRINT BILL FROM HISTORY ---- */
+  let currentViewedBillId = null;
+ 
+  function buildInvoiceHTML(b) {
+    const MIN_ROWS = 6;
+    let total = 0;
+    let itemRows = '';
+    (b.items || []).forEach((it, idx) => {
+      const lineTotal = (parseFloat(it.qty) || 0) * (parseFloat(it.amount) || 0);
+      total += lineTotal;
+      itemRows += `
+        <tr>
+          <td class="center">${idx + 1}</td>
+          <td>${escapeHtml(it.particulars || '')}</td>
+          <td class="center">${escapeHtml(it.month || '')}</td>
+          <td class="center num">${it.qty || ''}</td>
+          <td class="right num">${formatINR(lineTotal)}</td>
+        </tr>`;
+    });
+    const fillerCount = Math.max(0, MIN_ROWS - (b.items || []).length);
+    for (let i = 0; i < fillerCount; i++) {
+      itemRows += '<tr class="empty"><td>·</td><td>·</td><td>·</td><td>·</td><td>·</td></tr>';
+    }
+ 
+    const termsRaw = b.terms || '';
+    let termsHTML = '';
+    termsRaw.split('\n').map(s => s.trim()).filter(Boolean).slice(0, 6).forEach(t => {
+      termsHTML += `<li>${escapeHtml(t)}</li>`;
+    });
+ 
+    return `
+      <div class="inv-header">
+        <div class="inv-company-block">
+          <div class="inv-co-name">${escapeHtml(b.coName || '')}</div>
+          <div class="inv-co-addr">${escapeHtml(b.coAddr || '')}</div>
+          <div class="inv-co-pan">PAN : ${escapeHtml(b.coPan || '')}</div>
+        </div>
+        <div class="inv-bos-block">
+          <div class="label">Bill of Supply</div>
+          <div class="meta">
+            <div class="row"><span>Invoice No.</span><span>${escapeHtml((b.invPrefix||'') + (b.invNumber||''))}</span></div>
+            <div class="row"><span>Date</span><span>${formatDate(b.invDate)}</span></div>
+          </div>
+        </div>
+      </div>
+ 
+      <div class="inv-to">
+        <div class="inv-to-label">Bill To</div>
+        <div class="inv-to-name">${escapeHtml(b.custName || '')}</div>
+        <div class="inv-to-addr">${escapeHtml(b.custAddr || '')}</div>
+      </div>
+ 
+      <table class="inv-table">
+        <thead>
+          <tr>
+            <th class="center" style="width: 8%;">S.No</th>
+            <th>Particulars</th>
+            <th class="center" style="width: 12%;">Month</th>
+            <th class="center" style="width: 10%;">Qty</th>
+            <th class="right" style="width: 18%;">Amount (₹)</th>
+          </tr>
+        </thead>
+        <tbody>${itemRows}</tbody>
+        <tfoot>
+          <tr>
+            <td colspan="4" class="total-label">TOTAL</td>
+            <td class="total-amt">₹ ${formatINR(total)}</td>
+          </tr>
+        </tfoot>
+      </table>
+ 
+      <div class="inv-words">
+        <span class="label">Amount in Words:</span>
+        <span class="value">${numberToIndianWords(total)}</span>
+      </div>
+ 
+      <div class="inv-mid">
+        <div></div>
+        <div class="inv-summary">
+          <div class="row"><span>Sub Total</span><span class="v">₹ ${formatINR(total)}</span></div>
+          <div class="row"><span>Round Off</span><span class="v">₹ 0.00</span></div>
+          <div class="row grand"><span>GRAND TOTAL</span><span class="v">₹ ${formatINR(total)}</span></div>
+        </div>
+      </div>
+ 
+      <div class="inv-foot">
+        <div class="inv-foot-left">
+          <div class="inv-bank">
+            <div class="head">Bank Account Details</div>
+            <div class="row"><div class="k">Account Name</div><div class="v">${escapeHtml(b.bankAcName || '')}</div></div>
+            <div class="row"><div class="k">Bank Name</div><div class="v">${escapeHtml(b.bankName || '')}</div></div>
+            <div class="row"><div class="k">Account No.</div><div class="v">${escapeHtml(b.bankAcNo || '')}</div></div>
+            <div class="row"><div class="k">Branch & IFSC</div><div class="v">${escapeHtml(b.bankIfsc || '')}</div></div>
+          </div>
+          <div class="inv-terms">
+            <div class="head">Terms & Conditions</div>
+            <ol>${termsHTML}</ol>
+          </div>
+        </div>
+        <div class="inv-sign">
+          <div class="for">For, ${escapeHtml(b.coName || '')}</div>
+          <div class="sig-line">Authorised Signatory / Proprietor</div>
+        </div>
+      </div>
+ 
+      <div class="inv-eo">E. & O.E</div>
+    `;
+  }
+ 
+  function viewBillFromHistory(id) {
+    const b = _historyCache.find(x => x.id === id);
     if (!b) return;
-    const ok = await confirmDialog('Delete Bill', `Remove bill "${b.invFull}" (${b.custName})?`);
-    if (!ok) return;
-    setHistory(getHistory().filter(x => x.id !== id));
-    showToast('Bill deleted');
+    currentViewedBillId = id;
+    document.getElementById('bvmInvNo').textContent = b.invFull || '';
+    document.getElementById('bvmInvoice').innerHTML = buildInvoiceHTML(b);
+    document.getElementById('billViewModal').classList.add('show');
+    document.body.style.overflow = 'hidden';
+    window.scrollTo(0, 0);
   }
-
+ 
+  function closeBillView() {
+    document.getElementById('billViewModal').classList.remove('show');
+    document.body.style.overflow = '';
+    currentViewedBillId = null;
+  }
+ 
+  function printBillFromHistory(id) {
+    viewBillFromHistory(id);
+    setTimeout(() => printCurrentViewedBill(), 250);
+  }
+ 
+  function printCurrentViewedBill() {
+    // swap the main bill-page invoice with viewed bill's HTML for printing
+    const viewedHTML = document.getElementById('bvmInvoice').innerHTML;
+    const mainInvoice = document.getElementById('invoice');
+    const originalMainHTML = mainInvoice.innerHTML;
+    mainInvoice.innerHTML = viewedHTML;
+ 
+    // hide modal during print (print CSS already shows only #page-bill)
+    const modal = document.getElementById('billViewModal');
+    modal.style.display = 'none';
+ 
+    // ensure bill page is the active one for print
+    const prevActive = document.querySelector('.page.active');
+    const prevActiveId = prevActive ? prevActive.id : 'page-bill';
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page-bill').classList.add('active');
+ 
+    window.print();
+ 
+    setTimeout(() => {
+      mainInvoice.innerHTML = originalMainHTML;
+      modal.style.display = '';
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById(prevActiveId).classList.add('active');
+      // re-render main bill so live preview is intact
+      render();
+    }, 600);
+  }
+ 
+  async function deleteHistory(id) {
+    const b = _historyCache.find(x => x.id === id);
+    if (!b) return;
+    const ok = await confirmDialog('Delete Bill', `Remove bill "${b.invFull}" (${b.custName})? This cannot be undone.`);
+    if (!ok) return;
+    setSync('syncing');
+    try {
+      const { error } = await sb.from('bills').delete().eq('id', id);
+      if (error) throw error;
+      await loadHistoryFromCloud();
+      showToast('Bill deleted');
+    } catch (e) {
+      showToast('Delete failed: ' + (e.message || 'network error'), true);
+      setSync('offline');
+    }
+  }
+ 
   async function clearAllHistory() {
-    if (getHistory().length === 0) { showToast('History is already empty', true); return; }
-    const ok = await confirmDialog('Clear All History', 'Remove ALL saved bills permanently? This cannot be undone.');
+    if (_historyCache.length === 0) { showToast('History is already empty', true); return; }
+    const ok = await confirmDialog('Clear All History', 'Remove ALL saved bills permanently from cloud? This cannot be undone.');
     if (!ok) return;
-    setHistory([]);
-    showToast('History cleared');
+    setSync('syncing');
+    try {
+      // delete in batches, neq on a UUID that won't match ensures "all"
+      const { error } = await sb.from('bills').delete().neq('id', '00000000-0000-0000-0000-000000000000');
+      if (error) throw error;
+      await loadHistoryFromCloud();
+      showToast('History cleared');
+    } catch (e) {
+      showToast('Clear failed: ' + (e.message || 'network error'), true);
+      setSync('offline');
+    }
   }
-
+ 
   function exportHistory() {
-    const list = getHistory();
-    if (list.length === 0) { showToast('Nothing to export', true); return; }
-    const blob = new Blob([JSON.stringify(list, null, 2)], { type: 'application/json' });
+    if (_historyCache.length === 0) { showToast('Nothing to export', true); return; }
+    const blob = new Blob([JSON.stringify(_historyCache, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -1422,7 +1854,89 @@ Goods/services once provided will not be taken back.</textarea>
     a.click();
     URL.revokeObjectURL(url);
   }
-
+ 
+  /* ============= MIGRATION: localStorage → cloud ============= */
+  async function migrateLocalToCloud() {
+    const localCusts = (() => { try { return JSON.parse(localStorage.getItem('sjp-customers') || '[]'); } catch(_) { return []; } })();
+    const localBills = (() => { try { return JSON.parse(localStorage.getItem('sjp-bills') || '[]'); } catch(_) { return []; } })();
+    if (localCusts.length === 0 && localBills.length === 0) {
+      showToast('No local data to migrate', true); return;
+    }
+    const ok = await confirmDialog(
+      'Migrate Local Data to Cloud',
+      `Found ${localCusts.length} customers and ${localBills.length} bills in this browser's localStorage. Upload all to Supabase? Existing cloud entries with same invoice/customer name will be updated.`
+    );
+    if (!ok) return;
+ 
+    setSync('syncing');
+    let cSaved = 0, cFailed = 0, bSaved = 0, bFailed = 0;
+ 
+    // customers first
+    const cMap = {}; // old localId -> new cloudId
+    for (const c of localCusts) {
+      try {
+        // check by name
+        const { data: found } = await sb.from('customers').select('id').ilike('name', c.name).maybeSingle();
+        if (found) {
+          cMap[c.id] = found.id;
+          cSaved++;
+        } else {
+          const { data, error } = await sb.from('customers').insert({
+            name: c.name, address: c.address||'', phone: c.phone||'', gstin: c.gstin||'', notes: c.notes||''
+          }).select().single();
+          if (error) throw error;
+          cMap[c.id] = data.id;
+          cSaved++;
+        }
+      } catch(e) { console.warn('cust migrate fail', c.name, e); cFailed++; }
+    }
+ 
+    // bills
+    for (const b of localBills) {
+      try {
+        const billData = {
+          inv_prefix: b.invPrefix||'', inv_number: b.invNumber||'', inv_full: b.invFull,
+          inv_date: b.invDate || null,
+          cust_name: b.custName||'', cust_addr: b.custAddr||'',
+          co_name: b.coName||'', co_addr: b.coAddr||'', co_pan: b.coPan||'',
+          bank_ac_name: b.bankAcName||'', bank_name: b.bankName||'',
+          bank_ac_no: b.bankAcNo||'', bank_ifsc: b.bankIfsc||'',
+          terms: b.terms||'', total: b.total||0,
+        };
+        const custName = (b.custName||'').toLowerCase();
+        const matched = Object.entries(cMap).find(([lid, cid]) => {
+          const lc = localCusts.find(c => c.id === lid);
+          return lc && lc.name.toLowerCase() === custName;
+        });
+        if (matched) billData.customer_id = matched[1];
+ 
+        const { data: existing } = await sb.from('bills').select('id').eq('inv_full', b.invFull).maybeSingle();
+        let billId;
+        if (existing) {
+          await sb.from('bills').update(billData).eq('id', existing.id);
+          billId = existing.id;
+          await sb.from('bill_items').delete().eq('bill_id', billId);
+        } else {
+          const { data, error } = await sb.from('bills').insert(billData).select().single();
+          if (error) throw error;
+          billId = data.id;
+        }
+        if (billId && b.items && b.items.length) {
+          await sb.from('bill_items').insert(b.items.map((it, idx) => ({
+            bill_id: billId, sort_order: idx,
+            particulars: it.particulars||'', month: it.month||'',
+            qty: parseFloat(it.qty)||0, amount: parseFloat(it.amount)||0,
+          })));
+        }
+        bSaved++;
+      } catch(e) { console.warn('bill migrate fail', b.invFull, e); bFailed++; }
+    }
+ 
+    await loadCustomersFromCloud();
+    await loadHistoryFromCloud();
+    showToast(`Migrated: ${cSaved} customers, ${bSaved} bills ` + (cFailed+bFailed ? `(${cFailed+bFailed} failed)` : ''));
+  }
+ 
   function renderHistory() {
     const list = getHistory();
     const wrap = document.getElementById('histWrap');
@@ -1457,7 +1971,9 @@ Goods/services once provided will not be taken back.</textarea>
               <td style="text-align:center;">${b.items.length}</td>
               <td class="amt">₹ ${formatINR(b.total || 0)}</td>
               <td class="actions">
-                <button class="icon-btn load" title="Load this bill" onclick="loadBillFromHistory('${b.id}')">↻</button>
+                <button class="icon-btn view" title="View bill" onclick="viewBillFromHistory('${b.id}')">👁</button>
+                <button class="icon-btn print" title="Print / Download PDF" onclick="printBillFromHistory('${b.id}')">⬇</button>
+                <button class="icon-btn load" title="Load to edit" onclick="loadBillFromHistory('${b.id}')">↻</button>
                 <button class="icon-btn" title="Delete" onclick="deleteHistory('${b.id}')">×</button>
               </td>
             </tr>
@@ -1465,7 +1981,7 @@ Goods/services once provided will not be taken back.</textarea>
         </tbody>
       </table>`;
   }
-
+ 
   /* ============= CONFIRM DIALOG ============= */
   let _confirmResolve = null;
   function confirmDialog(title, msg) {
@@ -1479,7 +1995,7 @@ Goods/services once provided will not be taken back.</textarea>
     if (_confirmResolve) _confirmResolve(val);
     _confirmResolve = null;
   }
-
+ 
   /* ============= ITEMS UI ============= */
   function renderItems() {
     const wrap = document.getElementById('itemsList');
@@ -1504,19 +2020,19 @@ Goods/services once provided will not be taken back.</textarea>
       wrap.appendChild(div);
     });
   }
-
+ 
   function updateItem(idx, key, val) {
     if (key === 'qty' || key === 'amount') val = parseFloat(val) || 0;
     items[idx][key] = val;
     render();
   }
-
+ 
   function addItem() {
     items.push({ particulars: '', month: '', qty: 1, amount: 0 });
     renderItems();
     render();
   }
-
+ 
   function removeItem(idx) {
     if (items.length === 1) {
       items = [{ particulars: '', month: '', qty: 1, amount: 0 }];
@@ -1526,13 +2042,13 @@ Goods/services once provided will not be taken back.</textarea>
     renderItems();
     render();
   }
-
+ 
   /* ============= NUMBER → INDIAN WORDS ============= */
   function numberToIndianWords(num) {
     num = Math.round(num * 100) / 100;
     const rupees = Math.floor(num);
     const paise = Math.round((num - rupees) * 100);
-
+ 
     function twoDigit(n) {
       const ones = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine',
         'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
@@ -1566,7 +2082,7 @@ Goods/services once provided will not be taken back.</textarea>
       if (rest) str += threeDigit(rest);
       return str.trim();
     }
-
+ 
     let result = 'INR ' + inWords(rupees);
     if (paise > 0) {
       result += ' and ' + inWords(paise) + ' Paise';
@@ -1574,7 +2090,7 @@ Goods/services once provided will not be taken back.</textarea>
     result += ' Only';
     return result;
   }
-
+ 
   /* ============= FORMAT ============= */
   function formatINR(n) {
     return n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -1589,21 +2105,21 @@ Goods/services once provided will not be taken back.</textarea>
     return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   }
   function escapeAttr(s) { return escapeHtml(s); }
-
+ 
   /* ============= RENDER PREVIEW ============= */
   function render() {
     const v = id => document.getElementById(id).value;
-
+ 
     document.getElementById('pCoName').textContent = v('coName');
     document.getElementById('pCoAddr').textContent = v('coAddr');
     document.getElementById('pCoPan').textContent = 'PAN : ' + v('coPan');
-
+ 
     document.getElementById('pInvNo').textContent = v('invPrefix') + v('invNumber');
     document.getElementById('pInvDate').textContent = formatDate(v('invDate'));
-
+ 
     document.getElementById('pCustName').textContent = v('custName');
     document.getElementById('pCustAddr').textContent = v('custAddr');
-
+ 
     // items table
     const MIN_ROWS = 6;
     const tbody = document.getElementById('pItemsBody');
@@ -1630,13 +2146,13 @@ Goods/services once provided will not be taken back.</textarea>
       tr.innerHTML = '<td>·</td><td>·</td><td>·</td><td>·</td><td>·</td>';
       tbody.appendChild(tr);
     }
-
+ 
     document.getElementById('pTotal').textContent = '₹ ' + formatINR(total);
     document.getElementById('pSubTotal').textContent = '₹ ' + formatINR(total);
     document.getElementById('pGrandTotal').textContent = '₹ ' + formatINR(total);
     document.getElementById('totalDisplay').textContent = '₹ ' + formatINR(total);
     document.getElementById('pWords').textContent = numberToIndianWords(total);
-
+ 
     // terms
     const termsList = document.getElementById('pTerms');
     termsList.innerHTML = '';
@@ -1646,36 +2162,54 @@ Goods/services once provided will not be taken back.</textarea>
       li.textContent = t;
       termsList.appendChild(li);
     });
-
+ 
     document.getElementById('pBankAc').textContent = v('bankAcName');
     document.getElementById('pBankName').textContent = v('bankName');
     document.getElementById('pBankNo').textContent = v('bankAcNo');
     document.getElementById('pBankIfsc').textContent = v('bankIfsc');
-
+ 
     document.getElementById('pSignFor').textContent = 'For, ' + v('coName');
-
+ 
     // remember last invoice no
     const num = parseInt(v('invNumber'), 10);
     if (!isNaN(num)) localStorage.setItem('sjp-last-inv-no', String(num));
   }
-
+ 
   /* ============= ACTIONS ============= */
-  function saveDefaults() {
+  async function saveDefaults() {
     const d = {
-      coName: document.getElementById('coName').value,
-      coAddr: document.getElementById('coAddr').value,
-      coPan: document.getElementById('coPan').value,
-      bankAcName: document.getElementById('bankAcName').value,
-      bankName: document.getElementById('bankName').value,
-      bankAcNo: document.getElementById('bankAcNo').value,
-      bankIfsc: document.getElementById('bankIfsc').value,
-      invPrefix: document.getElementById('invPrefix').value,
+      id: 1,
+      co_name: document.getElementById('coName').value,
+      co_addr: document.getElementById('coAddr').value,
+      co_pan: document.getElementById('coPan').value,
+      bank_ac_name: document.getElementById('bankAcName').value,
+      bank_name: document.getElementById('bankName').value,
+      bank_ac_no: document.getElementById('bankAcNo').value,
+      bank_ifsc: document.getElementById('bankIfsc').value,
+      inv_prefix: document.getElementById('invPrefix').value,
       terms: document.getElementById('terms').value,
+      updated_at: new Date().toISOString(),
     };
-    localStorage.setItem('sjp-bill-defaults', JSON.stringify(d));
-    showToast('Defaults Saved');
+    // also save locally as backup
+    localStorage.setItem('sjp-bill-defaults', JSON.stringify({
+      coName: d.co_name, coAddr: d.co_addr, coPan: d.co_pan,
+      bankAcName: d.bank_ac_name, bankName: d.bank_name,
+      bankAcNo: d.bank_ac_no, bankIfsc: d.bank_ifsc,
+      invPrefix: d.inv_prefix, terms: d.terms,
+    }));
+    setSync('syncing');
+    try {
+      const { error } = await sb.from('company_defaults').upsert(d);
+      if (error) throw error;
+      setSync('online');
+      showToast('Defaults saved to cloud');
+    } catch (e) {
+      console.error(e);
+      setSync('offline');
+      showToast('Saved locally only (cloud offline)', true);
+    }
   }
-
+ 
   function resetForm() {
     if (!confirm('Reset all current invoice data? (Saved defaults will remain)')) return;
     items = [{ particulars: '', month: '', qty: 1, amount: 0 }];
@@ -1688,7 +2222,7 @@ Goods/services once provided will not be taken back.</textarea>
     renderItems();
     render();
   }
-
+ 
   function showToast(msg, isError) {
     const t = document.getElementById('toast');
     t.textContent = msg;
@@ -1697,9 +2231,11 @@ Goods/services once provided will not be taken back.</textarea>
     t.classList.add('show');
     setTimeout(() => t.classList.remove('show'), 1800);
   }
-
+ 
   init();
 </script>
-
+ 
 </body>
 </html>
+ 
+
