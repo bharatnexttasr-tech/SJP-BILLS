@@ -1,0 +1,1705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SJP Bill Generator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f172a;
+    --panel: #1e293b;
+    --panel-2: #273449;
+    --border: #334155;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --accent: #06b6d4;
+    --accent-2: #0891b2;
+    --danger: #ef4444;
+    --ok: #10b981;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body { height: 100%; }
+
+  body {
+    font-family: 'Inter', -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow-x: hidden;
+  }
+
+  /* ============= TOP BAR ============= */
+  .topbar {
+    background: linear-gradient(180deg, #0b1220, #0f172a);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .logo-mark {
+    width: 38px;
+    height: 38px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    border-radius: 8px;
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    color: #001019;
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    box-shadow: 0 6px 20px -6px var(--accent);
+  }
+  .brand h1 {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+  }
+  .brand p {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+  }
+
+  .top-actions { display: flex; gap: 10px; align-items: center; }
+
+  /* ============= TABS ============= */
+  .tabs {
+    display: flex;
+    gap: 2px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 3px;
+  }
+  .tab-btn {
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    padding: 7px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+    transition: all 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active {
+    background: var(--accent);
+    color: #001019;
+  }
+  .tab-btn .badge {
+    background: rgba(0,0,0,0.15);
+    color: inherit;
+    padding: 1px 6px;
+    border-radius: 10px;
+    font-size: 10px;
+    font-weight: 700;
+  }
+  .tab-btn:not(.active) .badge {
+    background: var(--bg);
+    color: var(--muted);
+  }
+
+  /* ============= PAGES ============= */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  .btn {
+    border: none;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    letter-spacing: 0.3px;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #001019;
+  }
+  .btn-primary:hover { background: #22d3ee; transform: translateY(-1px); }
+  .btn-ghost {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+  .btn-ghost:hover { background: var(--panel-2); border-color: var(--muted); }
+  .btn-danger {
+    background: transparent;
+    border: 1px solid #4b1f24;
+    color: #fca5a5;
+  }
+  .btn-danger:hover { background: #2a1216; }
+
+  /* ============= LAYOUT ============= */
+  .layout {
+    display: grid;
+    grid-template-columns: 420px 1fr;
+    gap: 0;
+    height: calc(100vh - 67px);
+  }
+
+  /* ============= EDITOR PANEL ============= */
+  .editor {
+    background: var(--panel);
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    padding: 22px;
+  }
+  .editor::-webkit-scrollbar { width: 8px; }
+  .editor::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+  .section {
+    margin-bottom: 26px;
+  }
+  .section-head {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.8px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-head::before {
+    content: '';
+    width: 4px;
+    height: 14px;
+    background: var(--accent);
+    border-radius: 2px;
+  }
+
+  .field {
+    margin-bottom: 12px;
+  }
+  .field label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 5px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .field input, .field textarea, .field select {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 9px 12px;
+    border-radius: 6px;
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    transition: border-color 0.15s;
+  }
+  .field input:focus, .field textarea:focus, .field select:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.1);
+  }
+  .field textarea { resize: vertical; min-height: 60px; font-family: 'Inter', sans-serif; }
+
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .row-3 { display: grid; grid-template-columns: 60px 1fr 70px 110px 36px; gap: 6px; align-items: end; }
+
+  .item-row {
+    background: var(--panel-2);
+    padding: 10px;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    border: 1px solid var(--border);
+  }
+  .item-row .field label { font-size: 10px; }
+  .item-row .field input { padding: 7px 9px; font-size: 12px; }
+  .icon-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    display: grid;
+    place-items: center;
+    transition: all 0.15s;
+  }
+  .icon-btn:hover { background: #2a1216; color: #fca5a5; border-color: #4b1f24; }
+
+  .add-row-btn {
+    width: 100%;
+    padding: 10px;
+    background: transparent;
+    border: 1px dashed var(--border);
+    color: var(--muted);
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    transition: all 0.15s;
+  }
+  .add-row-btn:hover { border-color: var(--accent); color: var(--accent); background: rgba(6,182,212,0.05); }
+
+  .total-display {
+    background: linear-gradient(135deg, #0e1a2e, #142544);
+    border: 1px solid var(--accent);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-top: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .total-display .label {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+  }
+  .total-display .value {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  /* ============= PREVIEW PANEL ============= */
+  .preview-wrap {
+    background: #1a2436;
+    overflow-y: auto;
+    padding: 36px 24px;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+  }
+  .preview-wrap::-webkit-scrollbar { width: 8px; }
+  .preview-wrap::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+  /* ============= INVOICE (PRINTABLE) ============= */
+  .invoice {
+    width: 794px;       /* A4 width @ 96dpi */
+    min-height: 1123px; /* A4 height @ 96dpi */
+    background: #ffffff;
+    color: #111;
+    font-family: 'Inter', sans-serif;
+    padding: 38px 44px;
+    box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.5);
+    border-radius: 4px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .inv-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    border-bottom: 2px solid #0f172a;
+    padding-bottom: 12px;
+    margin-bottom: 14px;
+  }
+  .inv-company-block .inv-co-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 900;
+    letter-spacing: 0.5px;
+    color: #0f172a;
+    line-height: 1.1;
+  }
+  .inv-company-block .inv-co-addr {
+    font-size: 12px;
+    color: #444;
+    margin-top: 4px;
+    letter-spacing: 0.3px;
+  }
+  .inv-company-block .inv-co-pan {
+    font-size: 11px;
+    color: #444;
+    margin-top: 3px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+  .inv-bos-block { text-align: right; }
+  .inv-bos-block .label {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: #0f172a;
+    letter-spacing: 0.5px;
+  }
+  .inv-bos-block .meta {
+    margin-top: 8px;
+    font-size: 12px;
+  }
+  .inv-bos-block .meta .row {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-bottom: 3px;
+  }
+  .inv-bos-block .meta .row span:first-child {
+    color: #666;
+    font-weight: 500;
+  }
+  .inv-bos-block .meta .row span:last-child {
+    color: #111;
+    font-weight: 700;
+    min-width: 130px;
+    text-align: right;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+  }
+
+  .inv-to {
+    margin-bottom: 12px;
+  }
+  .inv-to-label {
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    color: #666;
+    font-weight: 600;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .inv-to-name {
+    font-size: 15px;
+    font-weight: 700;
+    color: #0f172a;
+  }
+  .inv-to-addr {
+    font-size: 12px;
+    color: #444;
+    margin-top: 2px;
+    white-space: pre-line;
+  }
+
+  .inv-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 12px;
+    font-size: 12.5px;
+  }
+  .inv-table thead th {
+    background: #0f172a;
+    color: #fff;
+    padding: 9px 10px;
+    text-align: left;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    font-size: 11px;
+    text-transform: uppercase;
+  }
+  .inv-table th.center, .inv-table td.center { text-align: center; }
+  .inv-table th.right, .inv-table td.right { text-align: right; }
+  .inv-table tbody td {
+    padding: 7px 10px;
+    border-bottom: 1px solid #e5e7eb;
+    color: #222;
+  }
+  .inv-table tbody tr:nth-child(even) td { background: #fafbfc; }
+  .inv-table tbody tr.empty td { color: transparent; user-select: none; height: 22px; padding: 5px 10px; }
+  .inv-table .num { font-family: 'JetBrains Mono', monospace; }
+  .inv-table tfoot td {
+    padding: 9px 10px;
+    border-top: 2px solid #0f172a;
+    font-weight: 700;
+    background: #f1f5f9;
+  }
+  .inv-table tfoot .total-label {
+    text-align: right;
+    color: #0f172a;
+    letter-spacing: 1.2px;
+    font-size: 12px;
+  }
+  .inv-table tfoot .total-amt {
+    font-family: 'JetBrains Mono', monospace;
+    color: #0f172a;
+    font-size: 14px;
+    text-align: right;
+  }
+
+  .inv-words {
+    background: #f1f5f9;
+    border-left: 3px solid var(--accent);
+    padding: 8px 14px;
+    margin-bottom: 10px;
+    font-size: 12px;
+  }
+  .inv-words .label {
+    font-weight: 600;
+    color: #475569;
+    margin-right: 6px;
+  }
+  .inv-words .value {
+    font-weight: 700;
+    color: #0f172a;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .inv-mid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 22px;
+    margin-bottom: 10px;
+  }
+  .inv-terms {
+    font-size: 11px;
+    color: #333;
+  }
+  .inv-terms .head {
+    font-size: 10.5px;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: #666;
+    font-weight: 700;
+    margin-bottom: 6px;
+    border-bottom: 1px solid #e5e7eb;
+    padding-bottom: 4px;
+  }
+  .inv-terms ol {
+    padding-left: 16px;
+    line-height: 1.45;
+  }
+  .inv-terms ol li { margin-bottom: 1px; }
+
+  .inv-summary {
+    background: #f8fafc;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    padding: 12px 14px;
+    font-size: 12px;
+  }
+  .inv-summary .row {
+    display: flex;
+    justify-content: space-between;
+    padding: 4px 0;
+    color: #475569;
+  }
+  .inv-summary .row .v { font-family: 'JetBrains Mono', monospace; color: #111; font-weight: 600; }
+  .inv-summary .row.grand {
+    border-top: 2px solid #0f172a;
+    margin-top: 6px;
+    padding-top: 8px;
+    font-weight: 700;
+    color: #0f172a;
+    font-size: 13px;
+  }
+  .inv-summary .row.grand .v { color: var(--accent-2); font-size: 14px; }
+
+  .inv-foot {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 24px;
+    margin-top: 4px;
+    padding-top: 10px;
+    align-items: stretch;
+  }
+  .inv-foot-left {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .inv-bank {
+    font-size: 11.5px;
+  }
+  .inv-bank .head {
+    font-size: 11px;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: #666;
+    font-weight: 700;
+    margin-bottom: 6px;
+    border-bottom: 1px solid #e5e7eb;
+    padding-bottom: 4px;
+  }
+  .inv-bank .row {
+    display: flex;
+    margin-bottom: 2px;
+  }
+  .inv-bank .row .k { width: 110px; color: #666; }
+  .inv-bank .row .v { color: #111; font-weight: 600; font-family: 'JetBrains Mono', monospace; font-size: 11px; }
+
+  .inv-sign {
+    text-align: right;
+    font-size: 12px;
+    align-self: end;
+    margin-top: 0;
+  }
+  .inv-sign .for {
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 55px;
+  }
+  .inv-sign .sig-line {
+    border-top: 1px solid #333;
+    padding-top: 5px;
+    color: #555;
+    font-size: 11px;
+  }
+
+  .inv-eo {
+    position: absolute;
+    right: 44px;
+    bottom: 12px;
+    font-size: 10px;
+    color: #888;
+    letter-spacing: 1px;
+  }
+
+  /* ============= RESPONSIVE ============= */
+  @media (max-width: 1024px) {
+    .layout { grid-template-columns: 1fr; height: auto; }
+    .editor { border-right: none; border-bottom: 1px solid var(--border); max-height: none; }
+    .preview-wrap { padding: 16px 8px; }
+    .invoice { width: 100%; padding: 22px; }
+  }
+
+  /* ============= PRINT ============= */
+  @media print {
+    @page { size: A4; margin: 0; }
+    body { background: #fff; }
+    .topbar, .editor, .tabs, #page-customers, #page-history, .modal-backdrop { display: none !important; }
+    #page-bill { display: block !important; }
+    .layout { display: block; height: auto; }
+    .preview-wrap { padding: 0; background: #fff; overflow: visible; }
+    .invoice {
+      width: 100%;
+      min-height: auto;
+      box-shadow: none;
+      border-radius: 0;
+      padding: 12mm 14mm;
+      page-break-inside: avoid;
+      break-inside: avoid;
+      page-break-after: avoid;
+    }
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 22px;
+    right: 22px;
+    background: var(--ok);
+    color: #03220f;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 13px;
+    box-shadow: 0 10px 30px -8px rgba(0,0,0,0.5);
+    transform: translateY(100px);
+    opacity: 0;
+    transition: all 0.25s;
+    z-index: 100;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  /* ============= CUSTOMERS PAGE ============= */
+  .mgmt-page {
+    padding: 28px 32px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  .mgmt-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 22px;
+  }
+  .mgmt-header h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+  }
+  .mgmt-header .sub {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 3px;
+  }
+
+  .cust-grid {
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    gap: 22px;
+  }
+
+  .cust-form {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    height: fit-content;
+    position: sticky;
+    top: 90px;
+  }
+  .cust-form h3 {
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 14px;
+    color: var(--accent);
+    letter-spacing: 0.5px;
+  }
+
+  .cust-list {
+    display: grid;
+    gap: 10px;
+    grid-template-columns: 1fr 1fr;
+  }
+  .cust-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    transition: all 0.15s;
+    position: relative;
+  }
+  .cust-card:hover { border-color: var(--accent); transform: translateY(-1px); }
+  .cust-card .name {
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 4px;
+    color: var(--text);
+    padding-right: 70px;
+  }
+  .cust-card .addr {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.5;
+    white-space: pre-line;
+  }
+  .cust-card .meta {
+    margin-top: 8px;
+    font-size: 11px;
+    color: var(--muted);
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .cust-card .meta span { display: inline-flex; align-items: center; gap: 4px; }
+  .cust-card .actions {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    display: flex;
+    gap: 4px;
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+  .cust-card:hover .actions { opacity: 1; }
+
+  .empty-state {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 60px 20px;
+    background: var(--panel);
+    border: 1px dashed var(--border);
+    border-radius: 10px;
+    color: var(--muted);
+  }
+  .empty-state .ico { font-size: 36px; margin-bottom: 10px; opacity: 0.4; }
+  .empty-state h4 { font-size: 16px; color: var(--text); margin-bottom: 6px; font-weight: 600; }
+  .empty-state p { font-size: 13px; }
+
+  /* ============= HISTORY PAGE ============= */
+  .hist-table {
+    width: 100%;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    border-collapse: collapse;
+  }
+  .hist-table thead th {
+    background: var(--panel-2);
+    padding: 12px 14px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--border);
+  }
+  .hist-table tbody td {
+    padding: 14px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+  .hist-table tbody tr:last-child td { border-bottom: none; }
+  .hist-table tbody tr:hover { background: var(--panel-2); }
+  .hist-table .num { font-family: 'JetBrains Mono', monospace; font-weight: 600; color: var(--accent); }
+  .hist-table .amt { font-family: 'JetBrains Mono', monospace; font-weight: 700; color: var(--text); text-align: right; }
+  .hist-table .actions { text-align: right; white-space: nowrap; }
+  .hist-table .actions .icon-btn { display: inline-grid; margin-left: 4px; }
+  .hist-table .actions .icon-btn.load { color: var(--accent); border-color: var(--accent); }
+  .hist-table .actions .icon-btn.load:hover { background: rgba(6,182,212,0.1); color: var(--accent); }
+
+  /* ============= CUSTOMER DROPDOWN ============= */
+  .cust-picker {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .cust-picker select {
+    flex: 1;
+    background: var(--bg);
+    border: 1px solid var(--accent);
+    color: var(--text);
+    padding: 9px 12px;
+    border-radius: 6px;
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .cust-picker select:focus { outline: none; box-shadow: 0 0 0 3px rgba(6,182,212,0.1); }
+  .cust-picker button {
+    padding: 9px 12px;
+    background: var(--accent);
+    color: #001019;
+    border: none;
+    border-radius: 6px;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .cust-picker button:hover { background: #22d3ee; }
+
+  /* ============= MODAL ============= */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+    backdrop-filter: blur(4px);
+  }
+  .modal-backdrop.show { display: flex; }
+  .modal {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    max-width: 420px;
+    width: 90%;
+    box-shadow: 0 30px 80px -10px rgba(0,0,0,0.6);
+  }
+  .modal h3 {
+    font-size: 16px;
+    margin-bottom: 16px;
+    color: var(--accent);
+  }
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 18px;
+  }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="brand">
+    <div class="logo-mark">SJP</div>
+    <div>
+      <h1>Bill Generator</h1>
+      <p>SJP Equipment Monitoring</p>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="bill" onclick="switchTab('bill')">📄 Bill</button>
+    <button class="tab-btn" data-tab="customers" onclick="switchTab('customers')">👥 Customers <span class="badge" id="custBadge">0</span></button>
+    <button class="tab-btn" data-tab="history" onclick="switchTab('history')">🗂 History <span class="badge" id="histBadge">0</span></button>
+  </div>
+
+  <div class="top-actions" id="billActions">
+    <button class="btn btn-ghost" onclick="resetForm()">↺ Reset</button>
+    <button class="btn btn-ghost" onclick="saveDefaults()">💾 Defaults</button>
+    <button class="btn btn-ghost" onclick="saveBillToHistory()">📥 Save Bill</button>
+    <button class="btn btn-primary" onclick="window.print()">🖨 Print / PDF</button>
+  </div>
+</div>
+
+<div class="page active" id="page-bill">
+<div class="layout">
+
+  <!-- ============= EDITOR ============= -->
+  <div class="editor">
+
+    <div class="section">
+      <div class="section-head">Invoice Details</div>
+      <div class="row-2">
+        <div class="field">
+          <label>Invoice Prefix</label>
+          <input id="invPrefix" type="text" value="SJP/SP/" oninput="render()" />
+        </div>
+        <div class="field">
+          <label>Invoice No.</label>
+          <input id="invNumber" type="text" value="20162" oninput="render()" />
+        </div>
+      </div>
+      <div class="field">
+        <label>Date</label>
+        <input id="invDate" type="date" oninput="render()" />
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head">From (Your Company)</div>
+      <div class="field">
+        <label>Company Name</label>
+        <input id="coName" type="text" value="SJP EQUIPMENT MONITORING SERVICES" oninput="render()" />
+      </div>
+      <div class="field">
+        <label>Address</label>
+        <textarea id="coAddr" oninput="render()">114-B1, KAROL BAGH, INDORE, M.P.</textarea>
+      </div>
+      <div class="field">
+        <label>PAN</label>
+        <input id="coPan" type="text" value="FXBPM9055A" oninput="render()" />
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head">Bill To (Customer)</div>
+      <div class="cust-picker">
+        <select id="custPicker" onchange="loadCustomerFromPicker()">
+          <option value="">— Select saved customer —</option>
+        </select>
+        <button onclick="quickSaveCustomer()" title="Save current as customer">💾 Save</button>
+      </div>
+      <div class="field">
+        <label>Customer Name</label>
+        <input id="custName" type="text" value="UDIT INFRA WORLD PVT LTD" oninput="render()" />
+      </div>
+      <div class="field">
+        <label>Customer Address</label>
+        <textarea id="custAddr" oninput="render()">ARJUN NAGAR, REWA</textarea>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head">Line Items</div>
+      <div id="itemsList"></div>
+      <button class="add-row-btn" onclick="addItem()">+ Add Row</button>
+
+      <div class="total-display">
+        <div class="label">Grand Total</div>
+        <div class="value" id="totalDisplay">₹ 0.00</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head">Bank Details</div>
+      <div class="field">
+        <label>Account Name</label>
+        <input id="bankAcName" type="text" value="SJP EQUIPMENT MONITORING SERVICES" oninput="render()" />
+      </div>
+      <div class="row-2">
+        <div class="field">
+          <label>Bank Name</label>
+          <input id="bankName" type="text" value="BANDHAN BANK" oninput="render()" />
+        </div>
+        <div class="field">
+          <label>Account No.</label>
+          <input id="bankAcNo" type="text" value="10230012293380" oninput="render()" />
+        </div>
+      </div>
+      <div class="field">
+        <label>Branch & IFSC</label>
+        <input id="bankIfsc" type="text" value="BDBL0002073" oninput="render()" />
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head">Terms & Conditions</div>
+      <div class="field">
+        <label>One per line (max 6)</label>
+        <textarea id="terms" rows="6" oninput="render()">Payment due within 15 days from invoice date.
+Cheques to be drawn in favour of "SJP Equipment Monitoring Services".
+Interest @ 18% p.a. will be charged on overdue payments.
+Goods/services once provided will not be taken back.</textarea>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ============= PREVIEW ============= -->
+  <div class="preview-wrap">
+    <div class="invoice" id="invoice">
+
+      <div class="inv-header">
+        <div class="inv-company-block">
+          <div class="inv-co-name" id="pCoName">SJP EQUIPMENT MONITORING SERVICES</div>
+          <div class="inv-co-addr" id="pCoAddr">114-B1, KAROL BAGH, INDORE, M.P.</div>
+          <div class="inv-co-pan" id="pCoPan">PAN : FXBPM9055A</div>
+        </div>
+        <div class="inv-bos-block">
+          <div class="label">Bill of Supply</div>
+          <div class="meta">
+            <div class="row"><span>Invoice No.</span><span id="pInvNo">SJP/SP/20162</span></div>
+            <div class="row"><span>Date</span><span id="pInvDate">03 November, 2025</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="inv-to">
+        <div class="inv-to-label">Bill To</div>
+        <div class="inv-to-name" id="pCustName">UDIT INFRA WORLD PVT LTD</div>
+        <div class="inv-to-addr" id="pCustAddr">ARJUN NAGAR, REWA</div>
+      </div>
+
+      <table class="inv-table">
+        <thead>
+          <tr>
+            <th class="center" style="width: 8%;">S.No</th>
+            <th>Particulars</th>
+            <th class="center" style="width: 12%;">Month</th>
+            <th class="center" style="width: 10%;">Qty</th>
+            <th class="right" style="width: 18%;">Amount (₹)</th>
+          </tr>
+        </thead>
+        <tbody id="pItemsBody"></tbody>
+        <tfoot>
+          <tr>
+            <td colspan="4" class="total-label">TOTAL</td>
+            <td class="total-amt" id="pTotal">₹ 0.00</td>
+          </tr>
+        </tfoot>
+      </table>
+
+      <div class="inv-words">
+        <span class="label">Amount in Words:</span>
+        <span class="value" id="pWords">Zero Only</span>
+      </div>
+
+      <div class="inv-mid">
+        <div></div>
+        <div class="inv-summary">
+          <div class="row"><span>Sub Total</span><span class="v" id="pSubTotal">₹ 0.00</span></div>
+          <div class="row"><span>Round Off</span><span class="v">₹ 0.00</span></div>
+          <div class="row grand"><span>GRAND TOTAL</span><span class="v" id="pGrandTotal">₹ 0.00</span></div>
+        </div>
+      </div>
+
+      <div class="inv-foot">
+        <div class="inv-foot-left">
+          <div class="inv-bank">
+            <div class="head">Bank Account Details</div>
+            <div class="row"><div class="k">Account Name</div><div class="v" id="pBankAc">SJP EQUIPMENT MONITORING SERVICES</div></div>
+            <div class="row"><div class="k">Bank Name</div><div class="v" id="pBankName">BANDHAN BANK</div></div>
+            <div class="row"><div class="k">Account No.</div><div class="v" id="pBankNo">10230012293380</div></div>
+            <div class="row"><div class="k">Branch & IFSC</div><div class="v" id="pBankIfsc">BDBL0002073</div></div>
+          </div>
+          <div class="inv-terms">
+            <div class="head">Terms & Conditions</div>
+            <ol id="pTerms"></ol>
+          </div>
+        </div>
+        <div class="inv-sign">
+          <div class="for" id="pSignFor">For, SJP EQUIPMENT MONITORING SERVICES</div>
+          <div class="sig-line">Authorised Signatory / Proprietor</div>
+        </div>
+      </div>
+
+      <div class="inv-eo">E. & O.E</div>
+    </div>
+  </div>
+
+</div>
+</div>
+<!-- /page-bill -->
+
+<!-- ============= CUSTOMERS PAGE ============= -->
+<div class="page" id="page-customers">
+  <div class="mgmt-page">
+    <div class="mgmt-header">
+      <div>
+        <h2>Customers</h2>
+        <div class="sub">Save customer details once, pick from dropdown while making bills</div>
+      </div>
+      <button class="btn btn-primary" onclick="newCustomer()">+ New Customer</button>
+    </div>
+
+    <div class="cust-grid">
+      <div class="cust-form">
+        <h3 id="custFormTitle">Add New Customer</h3>
+        <input type="hidden" id="custEditId" value="" />
+        <div class="field">
+          <label>Customer Name *</label>
+          <input id="cfName" type="text" placeholder="e.g. UDIT INFRA WORLD PVT LTD" />
+        </div>
+        <div class="field">
+          <label>Address</label>
+          <textarea id="cfAddr" placeholder="Full address"></textarea>
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label>Phone</label>
+            <input id="cfPhone" type="text" placeholder="Optional" />
+          </div>
+          <div class="field">
+            <label>GSTIN</label>
+            <input id="cfGstin" type="text" placeholder="Optional" />
+          </div>
+        </div>
+        <div class="field">
+          <label>Notes</label>
+          <input id="cfNotes" type="text" placeholder="Optional internal note" />
+        </div>
+        <div style="display:flex; gap:8px; margin-top:14px;">
+          <button class="btn btn-primary" onclick="saveCustomer()" style="flex:1;">Save Customer</button>
+          <button class="btn btn-ghost" onclick="resetCustForm()">Clear</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="cust-list" id="custList"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============= HISTORY PAGE ============= -->
+<div class="page" id="page-history">
+  <div class="mgmt-page">
+    <div class="mgmt-header">
+      <div>
+        <h2>Bill History</h2>
+        <div class="sub">All saved bills. Load any bill back to edit or reprint.</div>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-ghost" onclick="exportHistory()">⬇ Export JSON</button>
+        <button class="btn btn-danger" onclick="clearAllHistory()">🗑 Clear All</button>
+      </div>
+    </div>
+
+    <div id="histWrap"></div>
+  </div>
+</div>
+
+<!-- ============= CONFIRM MODAL ============= -->
+<div class="modal-backdrop" id="confirmModal">
+  <div class="modal">
+    <h3 id="cmTitle">Confirm</h3>
+    <p id="cmMsg" style="color:var(--muted); font-size:13px; line-height:1.6;"></p>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeConfirm(false)">Cancel</button>
+      <button class="btn btn-primary" id="cmOk" onclick="closeConfirm(true)">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Saved!</div>
+
+<script>
+  /* ============= STATE ============= */
+  let items = [
+    { particulars: 'VEHICLE AMC CHARGE-II', month: '1', qty: 1, amount: 6000 }
+  ];
+
+  /* ============= INIT ============= */
+  function init() {
+    // load saved defaults
+    const saved = localStorage.getItem('sjp-bill-defaults');
+    if (saved) {
+      try {
+        const d = JSON.parse(saved);
+        if (d.coName) document.getElementById('coName').value = d.coName;
+        if (d.coAddr) document.getElementById('coAddr').value = d.coAddr;
+        if (d.coPan) document.getElementById('coPan').value = d.coPan;
+        if (d.bankAcName) document.getElementById('bankAcName').value = d.bankAcName;
+        if (d.bankName) document.getElementById('bankName').value = d.bankName;
+        if (d.bankAcNo) document.getElementById('bankAcNo').value = d.bankAcNo;
+        if (d.bankIfsc) document.getElementById('bankIfsc').value = d.bankIfsc;
+        if (d.invPrefix) document.getElementById('invPrefix').value = d.invPrefix;
+        if (d.terms) document.getElementById('terms').value = d.terms;
+      } catch(e){}
+    }
+    // load last invoice no & auto-increment
+    const lastNo = localStorage.getItem('sjp-last-inv-no');
+    if (lastNo) {
+      document.getElementById('invNumber').value = String(parseInt(lastNo, 10) + 1);
+    }
+    // default date = today
+    const t = new Date();
+    document.getElementById('invDate').value = t.toISOString().slice(0,10);
+
+    renderItems();
+    renderCustomers();
+    renderHistory();
+    refreshCustomerPicker();
+    render();
+  }
+
+  /* ============= TAB SWITCHING ============= */
+  function switchTab(name) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('page-' + name).classList.add('active');
+    document.querySelector('[data-tab="' + name + '"]').classList.add('active');
+    // hide bill action buttons on other tabs
+    document.getElementById('billActions').style.display = (name === 'bill') ? 'flex' : 'none';
+  }
+
+  /* ============= CUSTOMERS ============= */
+  function getCustomers() {
+    try { return JSON.parse(localStorage.getItem('sjp-customers') || '[]'); }
+    catch(e) { return []; }
+  }
+  function setCustomers(list) {
+    localStorage.setItem('sjp-customers', JSON.stringify(list));
+    renderCustomers();
+    refreshCustomerPicker();
+  }
+
+  function newCustomer() {
+    switchTab('customers');
+    resetCustForm();
+    document.getElementById('cfName').focus();
+  }
+
+  function resetCustForm() {
+    document.getElementById('custEditId').value = '';
+    document.getElementById('cfName').value = '';
+    document.getElementById('cfAddr').value = '';
+    document.getElementById('cfPhone').value = '';
+    document.getElementById('cfGstin').value = '';
+    document.getElementById('cfNotes').value = '';
+    document.getElementById('custFormTitle').textContent = 'Add New Customer';
+  }
+
+  function saveCustomer() {
+    const name = document.getElementById('cfName').value.trim();
+    if (!name) { showToast('Name is required', true); return; }
+    const editId = document.getElementById('custEditId').value;
+    const list = getCustomers();
+    const data = {
+      id: editId || ('c_' + Date.now()),
+      name,
+      address: document.getElementById('cfAddr').value.trim(),
+      phone: document.getElementById('cfPhone').value.trim(),
+      gstin: document.getElementById('cfGstin').value.trim(),
+      notes: document.getElementById('cfNotes').value.trim(),
+    };
+    if (editId) {
+      const idx = list.findIndex(c => c.id === editId);
+      if (idx >= 0) list[idx] = data;
+    } else {
+      list.unshift(data);
+    }
+    setCustomers(list);
+    resetCustForm();
+    showToast(editId ? 'Customer updated' : 'Customer saved');
+  }
+
+  function editCustomer(id) {
+    const c = getCustomers().find(x => x.id === id);
+    if (!c) return;
+    document.getElementById('custEditId').value = c.id;
+    document.getElementById('cfName').value = c.name || '';
+    document.getElementById('cfAddr').value = c.address || '';
+    document.getElementById('cfPhone').value = c.phone || '';
+    document.getElementById('cfGstin').value = c.gstin || '';
+    document.getElementById('cfNotes').value = c.notes || '';
+    document.getElementById('custFormTitle').textContent = 'Edit Customer';
+    document.getElementById('cfName').scrollIntoView({behavior:'smooth', block:'center'});
+  }
+
+  async function deleteCustomer(id) {
+    const c = getCustomers().find(x => x.id === id);
+    if (!c) return;
+    const ok = await confirmDialog('Delete Customer', `Remove "${c.name}" from saved customers? This won't affect existing bills.`);
+    if (!ok) return;
+    setCustomers(getCustomers().filter(x => x.id !== id));
+    showToast('Customer deleted');
+  }
+
+  function renderCustomers() {
+    const list = getCustomers();
+    const wrap = document.getElementById('custList');
+    document.getElementById('custBadge').textContent = list.length;
+    if (list.length === 0) {
+      wrap.innerHTML = `
+        <div class="empty-state">
+          <div class="ico">👥</div>
+          <h4>No customers yet</h4>
+          <p>Add your first customer using the form on the left.</p>
+        </div>`;
+      return;
+    }
+    wrap.innerHTML = list.map(c => `
+      <div class="cust-card">
+        <div class="actions">
+          <button class="icon-btn" title="Edit" onclick="editCustomer('${c.id}')">✎</button>
+          <button class="icon-btn" title="Delete" onclick="deleteCustomer('${c.id}')">×</button>
+        </div>
+        <div class="name">${escapeHtml(c.name)}</div>
+        <div class="addr">${escapeHtml(c.address || '—')}</div>
+        <div class="meta">
+          ${c.phone ? `<span>📞 ${escapeHtml(c.phone)}</span>` : ''}
+          ${c.gstin ? `<span>GSTIN: ${escapeHtml(c.gstin)}</span>` : ''}
+          ${c.notes ? `<span>📝 ${escapeHtml(c.notes)}</span>` : ''}
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function refreshCustomerPicker() {
+    const sel = document.getElementById('custPicker');
+    if (!sel) return;
+    const current = sel.value;
+    const list = getCustomers();
+    sel.innerHTML = '<option value="">— Select saved customer —</option>' +
+      list.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+    sel.value = current;
+  }
+
+  function loadCustomerFromPicker() {
+    const id = document.getElementById('custPicker').value;
+    if (!id) return;
+    const c = getCustomers().find(x => x.id === id);
+    if (!c) return;
+    document.getElementById('custName').value = c.name || '';
+    document.getElementById('custAddr').value = c.address || '';
+    render();
+  }
+
+  function quickSaveCustomer() {
+    const name = document.getElementById('custName').value.trim();
+    const addr = document.getElementById('custAddr').value.trim();
+    if (!name) { showToast('Customer name is empty', true); return; }
+    const list = getCustomers();
+    // if same name exists, update its address
+    const existing = list.find(c => c.name.toLowerCase() === name.toLowerCase());
+    if (existing) {
+      existing.address = addr;
+      setCustomers(list);
+      document.getElementById('custPicker').value = existing.id;
+      showToast('Customer updated');
+    } else {
+      const data = { id: 'c_' + Date.now(), name, address: addr, phone:'', gstin:'', notes:'' };
+      list.unshift(data);
+      setCustomers(list);
+      document.getElementById('custPicker').value = data.id;
+      showToast('Customer saved');
+    }
+  }
+
+  /* ============= HISTORY ============= */
+  function getHistory() {
+    try { return JSON.parse(localStorage.getItem('sjp-bills') || '[]'); }
+    catch(e) { return []; }
+  }
+  function setHistory(list) {
+    localStorage.setItem('sjp-bills', JSON.stringify(list));
+    renderHistory();
+  }
+
+  function saveBillToHistory() {
+    const v = id => document.getElementById(id).value;
+    const total = items.reduce((s, it) => s + (parseFloat(it.qty)||0)*(parseFloat(it.amount)||0), 0);
+    const invFull = v('invPrefix') + v('invNumber');
+
+    const list = getHistory();
+    // if same invoice number exists, update; else add new
+    const existingIdx = list.findIndex(b => b.invFull === invFull);
+    const data = {
+      id: (existingIdx >= 0 ? list[existingIdx].id : 'b_' + Date.now()),
+      invFull,
+      invPrefix: v('invPrefix'),
+      invNumber: v('invNumber'),
+      invDate: v('invDate'),
+      custName: v('custName'),
+      custAddr: v('custAddr'),
+      coName: v('coName'),
+      coAddr: v('coAddr'),
+      coPan: v('coPan'),
+      bankAcName: v('bankAcName'),
+      bankName: v('bankName'),
+      bankAcNo: v('bankAcNo'),
+      bankIfsc: v('bankIfsc'),
+      terms: v('terms'),
+      items: JSON.parse(JSON.stringify(items)),
+      total,
+      savedAt: new Date().toISOString(),
+    };
+    if (existingIdx >= 0) {
+      list[existingIdx] = data;
+      setHistory(list);
+      showToast('Bill updated in history');
+    } else {
+      list.unshift(data);
+      setHistory(list);
+      showToast('Bill saved to history');
+    }
+  }
+
+  function loadBillFromHistory(id) {
+    const b = getHistory().find(x => x.id === id);
+    if (!b) return;
+    document.getElementById('invPrefix').value = b.invPrefix || '';
+    document.getElementById('invNumber').value = b.invNumber || '';
+    document.getElementById('invDate').value = b.invDate || '';
+    document.getElementById('custName').value = b.custName || '';
+    document.getElementById('custAddr').value = b.custAddr || '';
+    document.getElementById('coName').value = b.coName || '';
+    document.getElementById('coAddr').value = b.coAddr || '';
+    document.getElementById('coPan').value = b.coPan || '';
+    document.getElementById('bankAcName').value = b.bankAcName || '';
+    document.getElementById('bankName').value = b.bankName || '';
+    document.getElementById('bankAcNo').value = b.bankAcNo || '';
+    document.getElementById('bankIfsc').value = b.bankIfsc || '';
+    document.getElementById('terms').value = b.terms || '';
+    items = JSON.parse(JSON.stringify(b.items || []));
+    if (items.length === 0) items = [{ particulars:'', month:'', qty:1, amount:0 }];
+    renderItems();
+    render();
+    switchTab('bill');
+    showToast('Bill loaded — edit or reprint');
+  }
+
+  async function deleteHistory(id) {
+    const b = getHistory().find(x => x.id === id);
+    if (!b) return;
+    const ok = await confirmDialog('Delete Bill', `Remove bill "${b.invFull}" (${b.custName})?`);
+    if (!ok) return;
+    setHistory(getHistory().filter(x => x.id !== id));
+    showToast('Bill deleted');
+  }
+
+  async function clearAllHistory() {
+    if (getHistory().length === 0) { showToast('History is already empty', true); return; }
+    const ok = await confirmDialog('Clear All History', 'Remove ALL saved bills permanently? This cannot be undone.');
+    if (!ok) return;
+    setHistory([]);
+    showToast('History cleared');
+  }
+
+  function exportHistory() {
+    const list = getHistory();
+    if (list.length === 0) { showToast('Nothing to export', true); return; }
+    const blob = new Blob([JSON.stringify(list, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'sjp-bills-' + new Date().toISOString().slice(0,10) + '.json';
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function renderHistory() {
+    const list = getHistory();
+    const wrap = document.getElementById('histWrap');
+    document.getElementById('histBadge').textContent = list.length;
+    if (list.length === 0) {
+      wrap.innerHTML = `
+        <div class="empty-state">
+          <div class="ico">🗂</div>
+          <h4>No bills saved yet</h4>
+          <p>Click "Save Bill" on the bill page to keep a copy here.</p>
+        </div>`;
+      return;
+    }
+    wrap.innerHTML = `
+      <table class="hist-table">
+        <thead>
+          <tr>
+            <th>Invoice No.</th>
+            <th>Date</th>
+            <th>Customer</th>
+            <th style="text-align:center;">Items</th>
+            <th style="text-align:right;">Amount</th>
+            <th style="text-align:right;">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${list.map(b => `
+            <tr>
+              <td class="num">${escapeHtml(b.invFull)}</td>
+              <td>${formatDate(b.invDate)}</td>
+              <td>${escapeHtml(b.custName || '—')}</td>
+              <td style="text-align:center;">${b.items.length}</td>
+              <td class="amt">₹ ${formatINR(b.total || 0)}</td>
+              <td class="actions">
+                <button class="icon-btn load" title="Load this bill" onclick="loadBillFromHistory('${b.id}')">↻</button>
+                <button class="icon-btn" title="Delete" onclick="deleteHistory('${b.id}')">×</button>
+              </td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>`;
+  }
+
+  /* ============= CONFIRM DIALOG ============= */
+  let _confirmResolve = null;
+  function confirmDialog(title, msg) {
+    document.getElementById('cmTitle').textContent = title;
+    document.getElementById('cmMsg').textContent = msg;
+    document.getElementById('confirmModal').classList.add('show');
+    return new Promise(res => { _confirmResolve = res; });
+  }
+  function closeConfirm(val) {
+    document.getElementById('confirmModal').classList.remove('show');
+    if (_confirmResolve) _confirmResolve(val);
+    _confirmResolve = null;
+  }
+
+  /* ============= ITEMS UI ============= */
+  function renderItems() {
+    const wrap = document.getElementById('itemsList');
+    wrap.innerHTML = '';
+    items.forEach((it, idx) => {
+      const div = document.createElement('div');
+      div.className = 'item-row';
+      div.innerHTML = `
+        <div class="row-3">
+          <div class="field"><label>S.No</label><input type="text" value="${idx + 1}" disabled /></div>
+          <div class="field"><label>Particulars</label><input type="text" value="${escapeAttr(it.particulars)}" oninput="updateItem(${idx},'particulars',this.value)" /></div>
+          <div class="field"><label>Month</label><input type="text" value="${escapeAttr(it.month)}" oninput="updateItem(${idx},'month',this.value)" /></div>
+          <div class="field"><label>Qty × Amt</label>
+            <div style="display:flex; gap:4px;">
+              <input style="width:42px;" type="number" min="0" value="${it.qty}" oninput="updateItem(${idx},'qty',this.value)" />
+              <input style="flex:1;" type="number" min="0" step="0.01" value="${it.amount}" oninput="updateItem(${idx},'amount',this.value)" />
+            </div>
+          </div>
+          <button class="icon-btn" title="Remove" onclick="removeItem(${idx})">×</button>
+        </div>
+      `;
+      wrap.appendChild(div);
+    });
+  }
+
+  function updateItem(idx, key, val) {
+    if (key === 'qty' || key === 'amount') val = parseFloat(val) || 0;
+    items[idx][key] = val;
+    render();
+  }
+
+  function addItem() {
+    items.push({ particulars: '', month: '', qty: 1, amount: 0 });
+    renderItems();
+    render();
+  }
+
+  function removeItem(idx) {
+    if (items.length === 1) {
+      items = [{ particulars: '', month: '', qty: 1, amount: 0 }];
+    } else {
+      items.splice(idx, 1);
+    }
+    renderItems();
+    render();
+  }
+
+  /* ============= NUMBER → INDIAN WORDS ============= */
+  function numberToIndianWords(num) {
+    num = Math.round(num * 100) / 100;
+    const rupees = Math.floor(num);
+    const paise = Math.round((num - rupees) * 100);
+
+    function twoDigit(n) {
+      const ones = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine',
+        'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
+      const tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+      if (n < 20) return ones[n];
+      const t = Math.floor(n / 10);
+      const o = n % 10;
+      return tens[t] + (o ? ' ' + ones[o] : '');
+    }
+    function threeDigit(n) {
+      let str = '';
+      const h = Math.floor(n / 100);
+      const rest = n % 100;
+      if (h) str += twoDigit(h) + ' Hundred';
+      if (rest) str += (str ? ' ' : '') + twoDigit(rest);
+      return str;
+    }
+    function inWords(n) {
+      if (n === 0) return 'Zero';
+      let str = '';
+      const crore = Math.floor(n / 10000000);
+      n = n % 10000000;
+      const lakh = Math.floor(n / 100000);
+      n = n % 100000;
+      const thousand = Math.floor(n / 1000);
+      n = n % 1000;
+      const rest = n;
+      if (crore) str += twoDigit(crore) + ' Crore ';
+      if (lakh) str += twoDigit(lakh) + ' Lakh ';
+      if (thousand) str += twoDigit(thousand) + ' Thousand ';
+      if (rest) str += threeDigit(rest);
+      return str.trim();
+    }
+
+    let result = 'INR ' + inWords(rupees);
+    if (paise > 0) {
+      result += ' and ' + inWords(paise) + ' Paise';
+    }
+    result += ' Only';
+    return result;
+  }
+
+  /* ============= FORMAT ============= */
+  function formatINR(n) {
+    return n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+  function formatDate(iso) {
+    if (!iso) return '';
+    const d = new Date(iso + 'T00:00:00');
+    const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    return String(d.getDate()).padStart(2,'0') + ' ' + months[d.getMonth()] + ', ' + d.getFullYear();
+  }
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+  function escapeAttr(s) { return escapeHtml(s); }
+
+  /* ============= RENDER PREVIEW ============= */
+  function render() {
+    const v = id => document.getElementById(id).value;
+
+    document.getElementById('pCoName').textContent = v('coName');
+    document.getElementById('pCoAddr').textContent = v('coAddr');
+    document.getElementById('pCoPan').textContent = 'PAN : ' + v('coPan');
+
+    document.getElementById('pInvNo').textContent = v('invPrefix') + v('invNumber');
+    document.getElementById('pInvDate').textContent = formatDate(v('invDate'));
+
+    document.getElementById('pCustName').textContent = v('custName');
+    document.getElementById('pCustAddr').textContent = v('custAddr');
+
+    // items table
+    const MIN_ROWS = 6;
+    const tbody = document.getElementById('pItemsBody');
+    tbody.innerHTML = '';
+    let total = 0;
+    items.forEach((it, idx) => {
+      const lineTotal = (parseFloat(it.qty) || 0) * (parseFloat(it.amount) || 0);
+      total += lineTotal;
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td class="center">${idx + 1}</td>
+        <td>${escapeHtml(it.particulars)}</td>
+        <td class="center">${escapeHtml(it.month)}</td>
+        <td class="center num">${it.qty}</td>
+        <td class="right num">${formatINR(lineTotal)}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+    // pad with empty filler rows so table fills the page nicely
+    const fillerCount = Math.max(0, MIN_ROWS - items.length);
+    for (let i = 0; i < fillerCount; i++) {
+      const tr = document.createElement('tr');
+      tr.className = 'empty';
+      tr.innerHTML = '<td>·</td><td>·</td><td>·</td><td>·</td><td>·</td>';
+      tbody.appendChild(tr);
+    }
+
+    document.getElementById('pTotal').textContent = '₹ ' + formatINR(total);
+    document.getElementById('pSubTotal').textContent = '₹ ' + formatINR(total);
+    document.getElementById('pGrandTotal').textContent = '₹ ' + formatINR(total);
+    document.getElementById('totalDisplay').textContent = '₹ ' + formatINR(total);
+    document.getElementById('pWords').textContent = numberToIndianWords(total);
+
+    // terms
+    const termsList = document.getElementById('pTerms');
+    termsList.innerHTML = '';
+    const termsRaw = v('terms') || '';
+    termsRaw.split('\n').map(s => s.trim()).filter(Boolean).slice(0, 6).forEach(t => {
+      const li = document.createElement('li');
+      li.textContent = t;
+      termsList.appendChild(li);
+    });
+
+    document.getElementById('pBankAc').textContent = v('bankAcName');
+    document.getElementById('pBankName').textContent = v('bankName');
+    document.getElementById('pBankNo').textContent = v('bankAcNo');
+    document.getElementById('pBankIfsc').textContent = v('bankIfsc');
+
+    document.getElementById('pSignFor').textContent = 'For, ' + v('coName');
+
+    // remember last invoice no
+    const num = parseInt(v('invNumber'), 10);
+    if (!isNaN(num)) localStorage.setItem('sjp-last-inv-no', String(num));
+  }
+
+  /* ============= ACTIONS ============= */
+  function saveDefaults() {
+    const d = {
+      coName: document.getElementById('coName').value,
+      coAddr: document.getElementById('coAddr').value,
+      coPan: document.getElementById('coPan').value,
+      bankAcName: document.getElementById('bankAcName').value,
+      bankName: document.getElementById('bankName').value,
+      bankAcNo: document.getElementById('bankAcNo').value,
+      bankIfsc: document.getElementById('bankIfsc').value,
+      invPrefix: document.getElementById('invPrefix').value,
+      terms: document.getElementById('terms').value,
+    };
+    localStorage.setItem('sjp-bill-defaults', JSON.stringify(d));
+    showToast('Defaults Saved');
+  }
+
+  function resetForm() {
+    if (!confirm('Reset all current invoice data? (Saved defaults will remain)')) return;
+    items = [{ particulars: '', month: '', qty: 1, amount: 0 }];
+    document.getElementById('custName').value = '';
+    document.getElementById('custAddr').value = '';
+    const lastNo = localStorage.getItem('sjp-last-inv-no');
+    if (lastNo) document.getElementById('invNumber').value = String(parseInt(lastNo, 10) + 1);
+    const t = new Date();
+    document.getElementById('invDate').value = t.toISOString().slice(0,10);
+    renderItems();
+    render();
+  }
+
+  function showToast(msg, isError) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.style.background = isError ? 'var(--danger)' : 'var(--ok)';
+    t.style.color = isError ? '#fff' : '#03220f';
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 1800);
+  }
+
+  init();
+</script>
+
+</body>
+</html>
