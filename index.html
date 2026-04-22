@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
 <title>SJP Bill Generator</title>
  
 <!-- PWA -->
@@ -622,11 +622,203 @@
   }
  
   /* ============= RESPONSIVE ============= */
+ 
+  /* Tablet / small laptop (below 1024px) */
   @media (max-width: 1024px) {
     .layout { grid-template-columns: 1fr; height: auto; }
-    .editor { border-right: none; border-bottom: 1px solid var(--border); max-height: none; }
+    .editor {
+      border-right: none;
+      border-bottom: 1px solid var(--border);
+      max-height: none;
+      padding: 16px;
+    }
     .preview-wrap { padding: 16px 8px; }
-    .invoice { width: 100%; padding: 22px; }
+    .invoice { width: 100%; max-width: 794px; padding: 22px; }
+    .cust-grid { grid-template-columns: 1fr; }
+    .cust-form { position: static; }
+    .cust-list { grid-template-columns: 1fr 1fr; }
+  }
+ 
+  /* Mobile portrait (below 768px) */
+  @media (max-width: 768px) {
+    /* Top bar: stack rows */
+    .topbar {
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 10px 12px;
+    }
+    .brand h1 { font-size: 14px; }
+    .brand p { font-size: 10px; }
+    .logo-mark { width: 34px; height: 34px; font-size: 15px; }
+ 
+    .tabs {
+      order: 3;
+      width: 100%;
+      justify-content: space-between;
+    }
+    .tab-btn {
+      flex: 1;
+      justify-content: center;
+      padding: 8px 4px;
+      font-size: 11px;
+    }
+    .tab-btn .badge { font-size: 9px; padding: 1px 5px; }
+ 
+    .top-actions {
+      order: 2;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .top-actions .btn {
+      padding: 7px 10px;
+      font-size: 11px;
+    }
+ 
+    /* Editor & preview stack */
+    .editor { padding: 14px; }
+    .preview-wrap { padding: 10px 6px; }
+    .invoice {
+      padding: 14px;
+      font-size: 11.5px;
+      min-height: auto;
+    }
+ 
+    /* Shrink invoice internals for readability */
+    .inv-company-block .inv-co-name { font-size: 16px; }
+    .inv-bos-block .label { font-size: 16px; }
+    .inv-bos-block .meta .row span:last-child {
+      min-width: 100px;
+      font-size: 10.5px;
+    }
+    .inv-to-name { font-size: 13px; }
+    .inv-table { font-size: 11px; }
+    .inv-table thead th { font-size: 10px; padding: 7px 5px; }
+    .inv-table tbody td { padding: 6px 5px; }
+    .inv-words { font-size: 11px; padding: 7px 10px; }
+    .inv-mid { grid-template-columns: 1fr; gap: 10px; }
+    .inv-foot { grid-template-columns: 1fr; gap: 20px; }
+    .inv-sign { text-align: left; }
+    .inv-sign .for { margin-bottom: 45px; }
+ 
+    /* Item editor rows — stack layout */
+    .row-2 { grid-template-columns: 1fr; }
+    .row-3 {
+      grid-template-columns: 50px 1fr 40px;
+      row-gap: 8px;
+    }
+    .row-3 > *:nth-child(2) { grid-column: 2 / -1; }
+    .row-3 > *:nth-child(3),
+    .row-3 > *:nth-child(4) { grid-column: span 1; }
+ 
+    /* Customer page */
+    .mgmt-page { padding: 14px; }
+    .mgmt-header { flex-direction: column; align-items: flex-start; gap: 10px; }
+    .mgmt-header h2 { font-size: 20px; }
+    .cust-list { grid-template-columns: 1fr; }
+    .cust-card .actions { opacity: 1; }
+ 
+    /* History page — card layout instead of table */
+    .hist-table {
+      border: none;
+      background: transparent;
+    }
+    .hist-table thead { display: none; }
+    .hist-table tbody tr {
+      display: block;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 10px;
+      padding: 12px;
+    }
+    .hist-table tbody td {
+      display: block;
+      padding: 3px 0;
+      border: none;
+      font-size: 13px;
+    }
+    .hist-table tbody td:before {
+      content: attr(data-label);
+      display: inline-block;
+      min-width: 85px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .hist-table tbody td.num { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+    .hist-table tbody td.num:before { display: none; }
+    .hist-table tbody td.amt {
+      text-align: left;
+      font-size: 15px;
+      color: var(--accent);
+      margin-top: 6px;
+    }
+    .hist-table .actions {
+      text-align: left;
+      padding-top: 10px !important;
+      margin-top: 8px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .hist-table .actions .act-btn {
+      margin-left: 0;
+      flex: 1 1 calc(50% - 6px);
+      justify-content: center;
+      padding: 9px 6px;
+    }
+ 
+    /* Modals full-screen on mobile */
+    .modal { width: 94%; padding: 18px; }
+    .bill-modal-header {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+      padding: 12px;
+    }
+    .bill-modal-actions {
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .bill-modal-actions .btn {
+      flex: 1;
+      padding: 9px 10px;
+      font-size: 12px;
+    }
+    .bill-modal-body { padding: 16px 8px; }
+    .bill-modal-body .invoice {
+      width: 100%;
+      min-height: auto;
+      padding: 14px;
+      font-size: 11px;
+    }
+ 
+    /* Customer picker dropdown */
+    .cust-picker { flex-direction: column; gap: 8px; }
+    .cust-picker button { width: 100%; padding: 10px; }
+ 
+    /* Toast full width */
+    .toast {
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      text-align: center;
+      font-size: 12px;
+    }
+  }
+ 
+  /* Tiny phones (below 380px) */
+  @media (max-width: 380px) {
+    .brand p { display: none; }
+    .tab-btn { font-size: 10px; }
+    .top-actions .btn { padding: 6px 8px; font-size: 10px; }
+    .invoice { padding: 10px; }
+    .inv-header { flex-direction: column; gap: 10px; }
+    .inv-bos-block { text-align: left; }
+    .inv-bos-block .meta .row { justify-content: flex-start; }
   }
  
   /* ============= PRINT ============= */
@@ -804,6 +996,31 @@
   .hist-table .num { font-family: 'JetBrains Mono', monospace; font-weight: 600; color: var(--accent); }
   .hist-table .amt { font-family: 'JetBrains Mono', monospace; font-weight: 700; color: var(--text); text-align: right; }
   .hist-table .actions { text-align: right; white-space: nowrap; }
+  .hist-table .actions .act-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: transparent;
+    color: var(--muted);
+    font-family: 'Inter', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-left: 4px;
+    transition: all 0.15s;
+  }
+  .hist-table .actions .act-btn:hover { background: var(--panel-2); color: var(--text); }
+  .hist-table .actions .act-btn.view { color: #a78bfa; border-color: #4c1d95; }
+  .hist-table .actions .act-btn.view:hover { background: rgba(167,139,250,0.1); }
+  .hist-table .actions .act-btn.print { color: #fbbf24; border-color: #78350f; }
+  .hist-table .actions .act-btn.print:hover { background: rgba(251,191,36,0.1); }
+  .hist-table .actions .act-btn.edit { color: var(--accent); border-color: var(--accent); }
+  .hist-table .actions .act-btn.edit:hover { background: rgba(6,182,212,0.1); }
+  .hist-table .actions .act-btn.del { color: #fca5a5; border-color: #4b1f24; }
+  .hist-table .actions .act-btn.del:hover { background: rgba(239,68,68,0.1); }
   .hist-table .actions .icon-btn { display: inline-grid; margin-left: 4px; }
   .hist-table .actions .icon-btn.view { color: #a78bfa; border-color: #4c1d95; }
   .hist-table .actions .icon-btn.view:hover { background: rgba(167,139,250,0.1); color: #c4b5fd; }
@@ -1323,8 +1540,9 @@ Goods/services once provided will not be taken back.</textarea>
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
     document.getElementById('page-' + name).classList.add('active');
     document.querySelector('[data-tab="' + name + '"]').classList.add('active');
-    // hide bill action buttons on other tabs
     document.getElementById('billActions').style.display = (name === 'bill') ? 'flex' : 'none';
+    // scroll to top on tab switch (useful on mobile)
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
  
   /* ============= CUSTOMERS (cloud-backed) ============= */
@@ -1647,7 +1865,7 @@ Goods/services once provided will not be taken back.</textarea>
     renderItems();
     render();
     switchTab('bill');
-    showToast('Bill loaded — edit or reprint');
+    showToast('Bill loaded — ready to edit');
   }
  
   /* ---- VIEW & PRINT BILL FROM HISTORY ---- */
@@ -1965,16 +2183,16 @@ Goods/services once provided will not be taken back.</textarea>
         <tbody>
           ${list.map(b => `
             <tr>
-              <td class="num">${escapeHtml(b.invFull)}</td>
-              <td>${formatDate(b.invDate)}</td>
-              <td>${escapeHtml(b.custName || '—')}</td>
-              <td style="text-align:center;">${b.items.length}</td>
-              <td class="amt">₹ ${formatINR(b.total || 0)}</td>
+              <td class="num" data-label="Invoice">${escapeHtml(b.invFull)}</td>
+              <td data-label="Date">${formatDate(b.invDate)}</td>
+              <td data-label="Customer">${escapeHtml(b.custName || '—')}</td>
+              <td style="text-align:center;" data-label="Items">${b.items.length}</td>
+              <td class="amt" data-label="Amount">₹ ${formatINR(b.total || 0)}</td>
               <td class="actions">
-                <button class="icon-btn view" title="View bill" onclick="viewBillFromHistory('${b.id}')">👁</button>
-                <button class="icon-btn print" title="Print / Download PDF" onclick="printBillFromHistory('${b.id}')">⬇</button>
-                <button class="icon-btn load" title="Load to edit" onclick="loadBillFromHistory('${b.id}')">↻</button>
-                <button class="icon-btn" title="Delete" onclick="deleteHistory('${b.id}')">×</button>
+                <button class="act-btn view" title="View bill" onclick="viewBillFromHistory('${b.id}')">👁 View</button>
+                <button class="act-btn print" title="Print / Download PDF" onclick="printBillFromHistory('${b.id}')">⬇ PDF</button>
+                <button class="act-btn edit" title="Load to bill page for editing" onclick="loadBillFromHistory('${b.id}')">✎ Edit</button>
+                <button class="act-btn del" title="Delete" onclick="deleteHistory('${b.id}')">× Delete</button>
               </td>
             </tr>
           `).join('')}
